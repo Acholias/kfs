@@ -16,6 +16,9 @@ GRUB_DIR = $(BOOT_DIR)/grub
 C_SOURCES =	$(SRC_DIR)/kernel.c \
 			$(SRC_DIR)/cpu/gdt.c \
 			$(SRC_DIR)/cpu/panic.c \
+			$(SRC_DIR)/cpu/idt.c \
+			$(SRC_DIR)/cpu/isr_handler.c \
+			$(SRC_DIR)/cpu/exceptions.c \
 			$(SRC_DIR)/drivers/vga.c \
 			$(SRC_DIR)/drivers/terminal.c \
 			$(SRC_DIR)/drivers/screens.c \
@@ -40,6 +43,8 @@ C_SOURCES =	$(SRC_DIR)/kernel.c \
 
 ASM_SOURCES =	$(SRC_DIR)/boot/boot.s \
 				$(SRC_DIR)/cpu/gdt_flush.s \
+				$(SRC_DIR)/cpu/idt_flush.s \
+				$(SRC_DIR)/cpu/isr.s
 
 ASM_OBJECTS = $(patsubst $(SRC_DIR)/%.s,$(BUILD_DIR)/%.o,$(ASM_SOURCES))
 C_OBJECTS = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(C_SOURCES))

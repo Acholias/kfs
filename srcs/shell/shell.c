@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/20 12:13:07 by lumugot           #+#    #+#             */
-/*   Updated: 2026/11/18 11:29:52 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/11/24 23:21:23 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -164,6 +164,24 @@ void	execute_command(const char *cmd)
 		paging_unmap(pg, USER_SPACE_START);
 		pmm_free_frame(pmm, frame);
 		print_page_info(pg, USER_SPACE_START);
+	}
+
+	else if (len == 6 && ft_strncmp(cmd, "--int3", 6) == 0)
+		asm volatile ("int $3");
+
+	else if (len == 6 && ft_strncmp(cmd, "--div0", 6) == 0)
+		asm volatile ("xor %%edx, %%edx\n\t"
+			"mov $1, %%eax\n\t"
+			"xor %%ecx, %%ecx\n\t"
+			"div %%ecx"
+			: : : "eax", "ecx", "edx");
+
+	else if (len == 4 && ft_strncmp(cmd, "--pf", 4) == 0)
+	{
+		volatile u32	value;
+
+		value = *(volatile u32 *)0xE0000000;
+		(void)value;
 	}
 
 	else

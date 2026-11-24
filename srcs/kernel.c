@@ -6,12 +6,13 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/07/24 20:11:04 by lumugot           #+#    #+#             */
-/*   Updated: 2026/11/18 11:04:34 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/11/24 23:09:41 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../includes/kernel.h"
 #include "../includes/gdt.h"
+#include "../includes/idt.h"
 #include "../includes/pmm.h"
 #include "../includes/paging.h"
 #include "../includes/heap.h"
@@ -32,6 +33,7 @@ void	kernel_main(u32 magic, t_multiboot_info *mbi)
 		asm volatile ("cli; hlt");
 	
 	gdt_init();
+	idt_init();
 	terminal_initialize();
 	screens_init();
 	need_help();
