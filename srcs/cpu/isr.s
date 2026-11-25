@@ -6,7 +6,7 @@
 ;    By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+         ;
 ;                                                 +#+#+#+#+#+   +#+            ;
 ;    Created: 2026/11/24 23:01:27 by lumugot           #+#    #+#              ;
-;    Updated: 2026/11/24 23:20:50 by lumugot          ###   ########.fr        ;
+;    Updated: 2026/11/25 09:34:28 by lumugot          ###   ########.fr        ;
 ;                                                                              ;
 ; **************************************************************************** ;
 
@@ -62,14 +62,14 @@ ISR_NOERR 29                ; réservé
 ISR_ERR   30                ; sécurité
 ISR_NOERR 31                ; réservé
 
-; Sauvegarde l'état, appelle le C, restaure l'état, reprend
+; Sauvegarde l'état, appelle le C, restaure l'état, et ainsi de suite...
 isr_common_stub:
     pusha                   ; empile eax, ecx, edx, ebx, esp, ebp, esi, edi
     xor eax, eax            ; eax = 0 (déjà sauvegardé par pusha) pour avoir un ds propre sur 32 bits
     mov ax, ds              ; ax = segment de données du code interrompu
     push eax                ; sauvegarde ce segment sur la pile
 
-    mov ax, 0x10            ; ax = sélecteur du segment de données kernel (GDT index 2)
+    mov ax, 0x10            ; ax = sélecteur du segment de données kernel (GDT ring (index) 2)
     mov ds, ax              ; ds = données kernel
     mov es, ax              ; es = données kernel
     mov fs, ax              ; fs = données kernel

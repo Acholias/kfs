@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/07/24 20:11:04 by lumugot           #+#    #+#             */
-/*   Updated: 2026/11/24 23:09:41 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/11/25 09:45:20 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,7 +21,8 @@
 void	need_help(void)
 {
 	terminal_set_color(VGA_COLOR_LIGHT_BROWN);
-	printk("If you don't know what to write, try '--help'\n");
+	printk("\nIf you don't know what to write, try '--help'\n");
+	printk("Change your keyboard language (azerty to qwerty) with SHIFT + TAB !\n\n");
 	terminal_set_color(VGA_COLOR_LIGHT_RED2);
 }
 
@@ -36,20 +37,21 @@ void	kernel_main(u32 magic, t_multiboot_info *mbi)
 	idt_init();
 	terminal_initialize();
 	screens_init();
-	need_help();
 
 	pmm = get_pmm();
 	pmm_init(pmm, mbi, (u32)&_kernel_end);
 
 	paging_init(get_paging(), pmm);
 	paging_enable(get_paging());
-	printk("[Paging] Activation OK, toujours en vie.\n");
+	printk("[Paging] Activate !\n");
 
 	heap_init(get_heap(), pmm, HEAP_START);
 	printk("[Heap] Initialized at 0x%x\n", HEAP_START);
 
 	heap_init_virtual(get_vheap(), pmm, get_paging(), VMALLOC_START, VMALLOC_END);
 	printk("[VHeap] Initialized at 0x%x\n", VMALLOC_START);
+
+	need_help();
 
 	display_prompt();
 	keyboard_handler_loop();

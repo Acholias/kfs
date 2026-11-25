@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/03 21:55:11 by lumugot           #+#    #+#             */
-/*   Updated: 2026/10/06 12:44:51 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/11/25 09:22:53 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,6 +56,14 @@ void	print_helper(void)
 	printk("exit\t\t- exit kernel\n");
 	printk("stack\t\t- print stack\n");
 	printk("gdt\t\t\t- print gdt\n");
+	terminal_set_color(VGA_COLOR_CYAN);
+	printk("\nIf you are root test this command for test kernel !\n");
+	printk("--memstest\t\t- test memory with kmalloc\n");
+	printk("--vmtest\t\t- test memory with vmalloc\n");
+	printk("--spaces\t\t- test spaces in memory paging\n");
+	printk("--int3\t\t\t- test IDT, stub, iret return\n");
+	printk("--div0\t\t\t- test division by 0\n");
+	printk("--pf\t\t\t- test page fault for kernel panic\n\n");
 	terminal_set_color(old_color);
 }
 
