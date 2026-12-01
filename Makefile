@@ -23,6 +23,7 @@ C_SOURCES =	$(SRC_DIR)/kernel.c \
 			$(SRC_DIR)/drivers/terminal.c \
 			$(SRC_DIR)/drivers/screens.c \
 			$(SRC_DIR)/drivers/keyboard.c \
+			$(SRC_DIR)/drivers/scancode_queue.c \
 			$(SRC_DIR)/memory/pmm.c \
 			$(SRC_DIR)/memory/heap.c \
 			$(SRC_DIR)/memory/paging.c \
