@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/20 12:13:07 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/02 11:20:29 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/02 11:26:53 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -196,25 +196,17 @@ void	execute_command(const char *cmd)
 		printk("IRQ1 recues: %d\n", irq_get_count(IRQ_KEYBOARD));
 	}
 
-else if (len == 7 && ft_strncmp(cmd, "--timer", 7) == 0)
-{
-    u32 start;
+	else if (len == 7 && ft_strncmp(cmd, "--timer", 7) == 0)
+	{
+		u32	start;
 
-    start = irq_get_count(0);
-
-    pic_unmask(0);
-
-    asm volatile ("sti");
-
-    while (irq_get_count(0) - start < 18)
-    {
-        asm volatile ("hlt" ::: "memory");
-    }
-
-    pic_mask(0);
-
-    printk("18 ticks recus (environ 1 seconde)\n");
-}
+		start = irq_get_count(0);
+		pic_unmask(0);
+		while (irq_get_count(0) - start < 18)
+			asm volatile ("hlt");
+		pic_mask(0);
+		printk("18 ticks recus (environ 1 seconde)\n");
+	}
 
 	else
 		invalid_command(cmd);
