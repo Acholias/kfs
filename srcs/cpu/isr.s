@@ -6,7 +6,7 @@
 ;    By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+         ;
 ;                                                 +#+#+#+#+#+   +#+            ;
 ;    Created: 2026/11/24 23:01:27 by lumugot           #+#    #+#              ;
-;    Updated: 2026/11/25 09:34:28 by lumugot          ###   ########.fr        ;
+;    Updated: 2026/12/02 10:46:37 by lumugot          ###   ########.fr        ;
 ;                                                                              ;
 ; **************************************************************************** ;
 
@@ -14,86 +14,103 @@ BITS 32
 
 extern isr_handler
 
-%macro ISR_NOERR 1
-isr%1:
+%macro STUB 3
+%1:
+%if %3 == 0
     push dword 0
-    push dword %1
+%endif
+    push dword %2
     jmp isr_common_stub
 %endmacro
 
-%macro ISR_ERR 1
-isr%1:
-    push dword %1
-    jmp isr_common_stub
-%endmacro
+section .text
 
-section .text               ; section de code
+STUB isr0,  0,  0
+STUB isr1,  1,  0
+STUB isr2,  2,  0
+STUB isr3,  3,  0
+STUB isr4,  4,  0
+STUB isr5,  5,  0
+STUB isr6,  6,  0
+STUB isr7,  7,  0
+STUB isr8,  8,  1
+STUB isr9,  9,  0
+STUB isr10, 10, 1
+STUB isr11, 11, 1
+STUB isr12, 12, 1
+STUB isr13, 13, 1
+STUB isr14, 14, 1
+STUB isr15, 15, 0
+STUB isr16, 16, 0
+STUB isr17, 17, 1
+STUB isr18, 18, 0
+STUB isr19, 19, 0
+STUB isr20, 20, 0
+STUB isr21, 21, 1
+STUB isr22, 22, 0
+STUB isr23, 23, 0
+STUB isr24, 24, 0
+STUB isr25, 25, 0
+STUB isr26, 26, 0
+STUB isr27, 27, 0
+STUB isr28, 28, 0
+STUB isr29, 29, 0
+STUB isr30, 30, 1
+STUB isr31, 31, 0
 
-ISR_NOERR 0                 ; division par zéro
-ISR_NOERR 1                 ; debug
-ISR_NOERR 2                 ; interruption non masquable
-ISR_NOERR 3                 ; breakpoint
-ISR_NOERR 4                 ; overflow
-ISR_NOERR 5                 ; bound range exceeded
-ISR_NOERR 6                 ; instruction invalide
-ISR_NOERR 7                 ; coprocesseur absent
-ISR_ERR   8                 ; double fault
-ISR_NOERR 9                 ; réservé (ancien)
-ISR_ERR   10                ; TSS invalide
-ISR_ERR   11                ; segment absent
-ISR_ERR   12                ; erreur de pile
-ISR_ERR   13                ; protection générale
-ISR_ERR   14                ; page fault
-ISR_NOERR 15                ; réservé
-ISR_NOERR 16                ; erreur x87
-ISR_ERR   17                ; alignement
-ISR_NOERR 18                ; machine check
-ISR_NOERR 19                ; erreur SIMD
-ISR_NOERR 20                ; virtualisation
-ISR_ERR   21                ; control protection
-ISR_NOERR 22                ; réservé
-ISR_NOERR 23                ; réservé
-ISR_NOERR 24                ; réservé
-ISR_NOERR 25                ; réservé
-ISR_NOERR 26                ; réservé
-ISR_NOERR 27                ; réservé
-ISR_NOERR 28                ; réservé
-ISR_NOERR 29                ; réservé
-ISR_ERR   30                ; sécurité
-ISR_NOERR 31                ; réservé
+STUB irq0,  32, 0
+STUB irq1,  33, 0
+STUB irq2,  34, 0
+STUB irq3,  35, 0
+STUB irq4,  36, 0
+STUB irq5,  37, 0
+STUB irq6,  38, 0
+STUB irq7,  39, 0
+STUB irq8,  40, 0
+STUB irq9,  41, 0
+STUB irq10, 42, 0
+STUB irq11, 43, 0
+STUB irq12, 44, 0
+STUB irq13, 45, 0
+STUB irq14, 46, 0
+STUB irq15, 47, 0
 
-; Sauvegarde l'état, appelle le C, restaure l'état, et ainsi de suite...
 isr_common_stub:
-    pusha                   ; empile eax, ecx, edx, ebx, esp, ebp, esi, edi
-    xor eax, eax            ; eax = 0 (déjà sauvegardé par pusha) pour avoir un ds propre sur 32 bits
-    mov ax, ds              ; ax = segment de données du code interrompu
-    push eax                ; sauvegarde ce segment sur la pile
+    pusha
+    xor eax, eax
+    mov ax, ds
+    push eax
 
-    mov ax, 0x10            ; ax = sélecteur du segment de données kernel (GDT ring (index) 2)
-    mov ds, ax              ; ds = données kernel
-    mov es, ax              ; es = données kernel
-    mov fs, ax              ; fs = données kernel
-    mov gs, ax              ; gs = données kernel
+    mov ax, 0x10
+    mov ds, ax
+    mov es, ax
+    mov fs, ax
+    mov gs, ax
 
-    cld                     ; direction flag à 0 : l'ABI C l'exige à l'entrée d'une fonction
-    push esp                ; argument de isr_handler : adresse du t_registers (sommet de pile actuel)
-    call isr_handler        ; appelle le code C
-    add esp, 4              ; retire l'argument de la pile (c'est à l'appelant de le faire en cdecl)
+    cld
+    push esp
+    call isr_handler
+    add esp, 4
 
-    pop eax                 ; récupère le segment de données sauvegardé
-    mov ds, ax              ; restaure ds
-    mov es, ax              ; restaure es
-    mov fs, ax              ; restaure fs
-    mov gs, ax              ; restaure gs
-    popa                    ; restaure edi, esi, ebp, esp, ebx, edx, ecx, eax
-    add esp, 8              ; retire int_no et err_code de la pile
-    iret                    ; restaure eip, cs, eflags : le code interrompu reprend
+    pop eax
+    mov ds, ax
+    mov es, ax
+    mov fs, ax
+    mov gs, ax
+    popa
+    add esp, 8
+    iret
 
-section .data               ; section de données
-global isr_stub_table       ; rend la table visible pour idt.c
-isr_stub_table:             ; tableau des adresses des 32 stubs
-%assign i 0                 ; compteur de vecteur, commence à 0
-%rep 32                     ; répète le bloc 32 fois
-    dd isr%+i               ; ajoute l'adresse du stub isr<i> (%+ colle "isr" et le numéro)
-%assign i i+1               ; passe au vecteur suivant
-%endrep                     ; fin de la répétition
+section .data
+global isr_stub_table
+isr_stub_table:
+%assign i 0
+%rep 32
+    dd isr%+i
+%assign i i+1
+%endrep
+%assign i 0
+%rep 16
+    dd irq%+i
+%assign i i+1
+%endrep

@@ -6,53 +6,66 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/07/24 20:11:04 by lumugot           #+#    #+#             */
-/*   Updated: 2026/11/25 09:45:20 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/02 11:17:29 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../includes/kernel.h"
+#include "../includes/multiboot.h"
 #include "../includes/gdt.h"
 #include "../includes/idt.h"
+#include "../includes/pic.h"
 #include "../includes/pmm.h"
 #include "../includes/paging.h"
 #include "../includes/heap.h"
 #include "../includes/memlayout.h"
 
+extern u32	_kernel_end;
+
 void	need_help(void)
 {
 	terminal_set_color(VGA_COLOR_LIGHT_BROWN);
-	printk("\nIf you don't know what to write, try '--help'\n");
-	printk("Change your keyboard language (azerty to qwerty) with SHIFT + TAB !\n\n");
+	printk("If you don't know what to write, try '--help'\n");
 	terminal_set_color(VGA_COLOR_LIGHT_RED2);
+}
+
+static void	init_cpu(void)
+{
+	gdt_init();
+	idt_init();
+	pic_remap();
+}
+
+static void	init_display(void)
+{
+	terminal_initialize();
+	screens_init();
+	need_help();
+}
+
+static void	init_memory(t_multiboot_info *mbi)
+{
+	t_pmm	*pmm;
+
+	pmm = get_pmm();
+	pmm_init(pmm, mbi, (u32)&_kernel_end);
+	paging_init(get_paging(), pmm);
+	paging_enable(get_paging());
+	printk("[Paging] Activation OK, toujours en vie.\n");
+	heap_init(get_heap(), pmm, KHEAP_START);
+	printk("[Heap] Initialized at 0x%x\n", KHEAP_START);
+	heap_init_virtual(get_vheap(), pmm, get_paging(), VMALLOC_START, VMALLOC_END);
+	printk("[VHeap] Initialized at 0x%x\n", VMALLOC_START);
 }
 
 void	kernel_main(u32 magic, t_multiboot_info *mbi)
 {
-	t_pmm	*pmm;
-
 	if (magic != MULTIBOOT_MAGIC)
-		asm volatile ("cli; hlt");
-	
-	gdt_init();
-	idt_init();
-	terminal_initialize();
-	screens_init();
-
-	pmm = get_pmm();
-	pmm_init(pmm, mbi, (u32)&_kernel_end);
-
-	paging_init(get_paging(), pmm);
-	paging_enable(get_paging());
-	printk("[Paging] Activate !\n");
-
-	heap_init(get_heap(), pmm, HEAP_START);
-	printk("[Heap] Initialized at 0x%x\n", HEAP_START);
-
-	heap_init_virtual(get_vheap(), pmm, get_paging(), VMALLOC_START, VMALLOC_END);
-	printk("[VHeap] Initialized at 0x%x\n", VMALLOC_START);
-
-	need_help();
-
+		asm volatile ("cli\n\thlt");
+	init_cpu();
+	init_display();
+	init_memory(mbi);
+	keyboard_init();
 	display_prompt();
 	keyboard_handler_loop();
 }

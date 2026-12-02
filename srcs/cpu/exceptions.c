@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/24 23:03:49 by lumugot           #+#    #+#             */
-/*   Updated: 2026/11/24 23:20:52 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/02 10:59:39 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -57,6 +57,8 @@ void	on_double_fault(t_registers *regs)
 
 void	on_general_protection(t_registers *regs)
 {
+	if (regs->err_code & 2)
+		printk("\nIDT entry %d is invalid or missing\n", regs->err_code >> 3);
 	exception_fatal(regs, "General Protection Fault");
 }
 

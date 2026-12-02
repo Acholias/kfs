@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/30 16:01:39 by lumugot           #+#    #+#             */
-/*   Updated: 2026/09/30 16:31:04 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/02 10:25:55 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,6 +15,7 @@
 
 # include "types.h"
 # include "bool.h"
+# include "scancode_queue.h"
 
 # define INPUT_MAX		256
 
@@ -60,16 +61,19 @@ typedef struct s_keymap
 
 typedef struct s_kb_state
 {
-	t_layout	layout;
-	bool		shift;
-	bool		caps;
-	bool		ctrl;
-	bool		alt;
-	char		input_buffer[INPUT_MAX];
-	size_t		input_len;
-	size_t		input_end;
+	t_layout			layout;
+	bool				shift;
+	bool				caps;
+	bool				ctrl;
+	bool				alt;
+	char				input_buffer[INPUT_MAX];
+	size_t				input_len;
+	size_t				input_end;
+	t_scancode_queue	queue;
 }	t_kb_state;
 
+void		keyboard_init(void);
+void		keyboard_irq(void);
 void		keyboard_handler_loop(void);
 void		keyboard_toggle_layout(void);
 size_t		keyboard_get_input_end(void);

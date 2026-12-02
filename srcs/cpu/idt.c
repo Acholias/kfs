@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 10:23:47 by lumugot           #+#    #+#             */
-/*   Updated: 2026/11/24 23:08:52 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/02 10:54:27 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,7 +16,7 @@
 static	t_idt_entry	idt[IDT_ENTRIES];
 static	t_idt_ptr	idt_ptr;
 
-extern u32	isr_stub_table[IDT_EXCEPTIONS];
+extern u32	isr_stub_table[IDT_STUBS];
 
 void	idt_set_gate(u8 num, u32 handler, u16 selector, u8 flags)
 {
@@ -35,7 +35,7 @@ void	idt_init(void)
 	idt_ptr.limit = sizeof(idt) - 1;
 	idt_ptr.base = (u32)idt;
 	index = 0;
-	while (index < IDT_EXCEPTIONS)
+	while (index < IDT_STUBS)
 	{
 		idt_set_gate(index, isr_stub_table[index], IDT_KERNEL_CODE, IDT_GATE_INT32);
 		index++;

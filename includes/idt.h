@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 10:16:19 by lumugot           #+#    #+#             */
-/*   Updated: 2026/11/24 23:05:13 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/02 10:08:36 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,9 @@
 
 # define IDT_ENTRIES		256
 # define IDT_EXCEPTIONS		32
+# define IDT_IRQ_BASE		32
+# define IDT_IRQ_COUNT		16
+# define IDT_STUBS			(IDT_EXCEPTIONS	+ IDT_IRQ_COUNT)
 # define IDT_KERNEL_CODE	0x08
 # define IDT_GATE_INT32		0x8E
 

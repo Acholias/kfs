@@ -6,15 +6,22 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/24 23:01:59 by lumugot           #+#    #+#             */
-/*   Updated: 2026/11/24 23:17:20 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/02 11:00:57 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../includes/idt.h"
 #include "../../includes/exceptions.h"
+#include "../../includes/irq.h"
 
 void	isr_handler(t_registers *regs)
 {
+	if (regs->int_no >= IDT_IRQ_BASE
+		&& regs->int_no < IDT_IRQ_BASE + IDT_IRQ_COUNT)
+	{
+		irq_handler(regs);
+		return ;
+	}
 	switch (regs->int_no)
 	{
 		case 0:		on_divide_error(regs);			break ;

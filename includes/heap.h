@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/09 20:29:35 by lumugot           #+#    #+#             */
-/*   Updated: 2026/11/18 10:54:38 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/02 10:49:27 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,8 @@
 # include "bool.h"
 # include "pmm.h"
 # include "paging.h"
+
+# define KHEAP_START	0x1000000
 
 # define HEAP_MAX_GROW (FRAME_SIZE * 256)
 # define MIN_SPLIT	8

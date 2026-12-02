@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/20 12:13:07 by lumugot           #+#    #+#             */
-/*   Updated: 2026/11/24 23:21:23 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/02 11:20:29 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,8 @@
 #include "../../includes/paging.h"
 #include "../../includes/vmalloc.h"
 #include "../../includes/memlayout.h"
+#include "../../includes/irq.h"
+#include "../../includes/pic.h"
 
 static bool	awaiting_color = false;
 
@@ -183,6 +185,36 @@ void	execute_command(const char *cmd)
 		value = *(volatile u32 *)0xE0000000;
 		(void)value;
 	}
+
+	else if (len == 5 && ft_strncmp(cmd, "--pic", 5) == 0)
+	{
+		u16	masks;
+
+		masks = pic_get_masks();
+		printk("PIC master mask: 0x%x (attendu 0xfd)\n", masks & 0xFF);
+		printk("PIC slave  mask: 0x%x (attendu 0xff)\n", masks >> 8);
+		printk("IRQ1 recues: %d\n", irq_get_count(IRQ_KEYBOARD));
+	}
+
+else if (len == 7 && ft_strncmp(cmd, "--timer", 7) == 0)
+{
+    u32 start;
+
+    start = irq_get_count(0);
+
+    pic_unmask(0);
+
+    asm volatile ("sti");
+
+    while (irq_get_count(0) - start < 18)
+    {
+        asm volatile ("hlt" ::: "memory");
+    }
+
+    pic_mask(0);
+
+    printk("18 ticks recus (environ 1 seconde)\n");
+}
 
 	else
 		invalid_command(cmd);
