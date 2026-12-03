@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/30 15:38:23 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/02 10:34:13 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/03 19:24:01 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -64,30 +64,53 @@ static const t_keymap	keymaps[LAYOUT_COUNT] = {
 };
 
 static t_kb_state	kb = {
-	.layout = LAYOUT_AZERTY,
-	.input_end = PROMPT_LENGTH
+	.layout = LAYOUT_AZERTY
 };
 
-size_t	keyboard_get_input_end(void)
+static t_input_line	*current_line(void)
 {
-	return (kb.input_end);
+	return (&kb.lines[screens_current()]);
 }
 
-void	keyboard_set_input_end(size_t val)
+static void	line_reset_at(t_input_line *line, size_t start)
 {
-	kb.input_end = val;
+	ft_memset(line->buffer, 0, sizeof(line->buffer));
+	line->len = 0;
+	line->start = start;
+	line->end = start;
+}
+
+static void	line_reset(t_input_line *line)
+{
+	line->mode = LINE_COMMAND;
+	line_reset_at(line, PROMPT_LENGTH);
+}
+
+void	keyboard_set_mode(t_line_mode mode)
+{
+	current_line()->mode = mode;
 }
 
 void	keyboard_reset_input(void)
 {
-	ft_memset(kb.input_buffer, 0, sizeof(kb.input_buffer));
-	kb.input_len = 0;
-	kb.input_end = PROMPT_LENGTH;
+	line_reset(current_line());
 }
 
 const char	*keyboard_get_input_buffer(void)
 {
-	return (kb.input_buffer);
+	return (current_line()->buffer);
+}
+
+void	keyboard_init(void)
+{
+	size_t	i;
+
+	i = 0;
+	while (i < NUM_SCREENS)
+		line_reset(&kb.lines[i++]);
+	while (inb(0x64) & 1)
+		inb(0x60);
+	pic_unmask(IRQ_KEYBOARD);
 }
 
 void	keyboard_toggle_layout(void)
@@ -111,13 +134,6 @@ void	keyboard_irq(void)
 	scancode_push(&kb.queue, inb(0x60));
 }
 
-void	keyboard_init(void)
-{
-	while (inb(0x64) & 1)
-		inb(0x60);
-	pic_unmask(IRQ_KEYBOARD);
-}
-
 static char	scancode_to_char(u8 scancode)
 {
 	t_kbmod		mod;
@@ -132,45 +148,84 @@ static char	scancode_to_char(u8 scancode)
 
 static void	handle_backspace(void)
 {
+	t_input_line	*line;
 	t_term_state	state;
 
+	line = current_line();
 	state = terminal_get_state();
-	if (state.col > PROMPT_LENGTH)
+	if (state.col > line->start && line->len > 0)
 	{
-		--kb.input_len;
-		kb.input_buffer[kb.input_len] = 0;
+		--line->len;
+		line->buffer[line->len] = 0;
 		--state.col;
 		terminal_putentry(' ', state.color, state.col, state.row);
 		terminal_set_state(state);
 		vga_set_cursor(state.row, state.col);
-		if (state.col < kb.input_end)
-			kb.input_end = state.col;
+		if (state.col < line->end)
+			line->end = state.col;
+	}
+}
+
+static void	arrow_handler(u8 scancode)
+{
+	t_input_line	*line;
+	t_term_state	state;
+
+	line = current_line();
+	state = terminal_get_state();
+	if (scancode == LEFT_ARROW && state.col > line->start)
+	{
+		state.col--;
+		terminal_set_state(state);
+		vga_set_cursor(state.row, state.col);
+	}
+	else if (scancode == RIGHT_ARROW && state.col < line->end
+		&& state.col < VGA_WIDTH - 1)
+	{
+		state.col++;
+		terminal_set_state(state);
+		vga_set_cursor(state.row, state.col);
+	}
+}
+
+static void	handle_enter(void)
+{
+	t_input_line	*line;
+
+	line = current_line();
+	terminal_putchar('\n');
+	if (line->mode == LINE_COLOR)
+	{
+		line->mode = LINE_COMMAND;
+		color_apply(line->buffer);
+	}
+	else
+		execute_command(line->buffer);
+	if (line->mode == LINE_COLOR)
+		line_reset_at(line, terminal_get_state().col);
+	else
+	{
+		line_reset(line);
+		display_prompt();
 	}
 }
 
 static void	handle_regular_char(char c)
 {
+	t_input_line	*line;
 	t_term_state	state;
 
+	line = current_line();
+	if (line->len >= INPUT_MAX - 1)
+		return ;
 	if (kb.caps && c >= 'a' && c <= 'z')
 		c -= 32;
-	kb.input_buffer[kb.input_len++] = c;
-	kb.input_buffer[kb.input_len] = 0;
+	line->buffer[line->len++] = c;
+	line->buffer[line->len] = 0;
 	terminal_putchar(c);
 	state = terminal_get_state();
-	if (state.col > kb.input_end)
-		kb.input_end = state.col;
-}
-
-static void	handle_enter(void)
-{
-	terminal_putchar('\n');
-	if (shell_is_awaiting_color())
-		color_command(kb.input_buffer);
-	else
-		execute_command(kb.input_buffer);
-	keyboard_reset_input();
-	display_prompt();
+	if (state.col > line->end)
+		line->end = state.col;
 }
 
 static void	process_scancode(u8 scancode)
@@ -187,26 +242,6 @@ static void	process_scancode(u8 scancode)
 		handle_backspace();
 	else if (c)
 		handle_regular_char(c);
-}
-
-static void	arrow_handler(u8 scancode)
-{
-	t_term_state	state;
-
-	state = terminal_get_state();
-	if (scancode == LEFT_ARROW && state.col > PROMPT_LENGTH)
-	{
-		state.col--;
-		terminal_set_state(state);
-		vga_set_cursor(state.row, state.col);
-	}
-	else if (scancode == RIGHT_ARROW && state.col < kb.input_end
-		&& state.col < VGA_WIDTH - 1)
-	{
-		state.col++;
-		terminal_set_state(state);
-		vga_set_cursor(state.row, state.col);
-	}
 }
 
 static void	handle_ctrl_c(void)

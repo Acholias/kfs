@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/03 21:55:11 by lumugot           #+#    #+#             */
-/*   Updated: 2026/11/25 09:22:53 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/03 19:26:01 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -63,7 +63,8 @@ void	print_helper(void)
 	printk("--spaces\t\t- test spaces in memory paging\n");
 	printk("--int3\t\t\t- test IDT, stub, iret return\n");
 	printk("--div0\t\t\t- test division by 0\n");
-	printk("--pf\t\t\t- test page fault for kernel panic\n\n");
+	printk("--pf\t\t\t- test page fault for kernel panic\n");
+	printk("--pic\t\t\t- test pic mask and IRQ with count function\n\n");
 	terminal_set_color(old_color);
 }
 

@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/29 21:53:17 by lumugot           #+#    #+#             */
-/*   Updated: 2026/10/06 11:57:12 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/03 19:23:55 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,7 +25,8 @@ void	invalid_command(const char *cmd);
 bool	shell_is_awaiting_color(void);
 void	shell_set_awaiting_color(bool value);
 void	display_color_panel(void);
-void	color_command(const char *num);
+void	color_command(void);
+void	color_apply(const char *input);
 
 //shell.c
 size_t	get_cmd(const char *cmd);

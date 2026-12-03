@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/30 16:01:39 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/02 10:25:55 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/03 19:19:35 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,7 @@
 # include "types.h"
 # include "bool.h"
 # include "scancode_queue.h"
+# include "screens.h"
 
 # define INPUT_MAX		256
 
@@ -59,6 +60,21 @@ typedef struct s_keymap
 	const char	*tables[KB_MOD_COUNT];
 }	t_keymap;
 
+typedef	enum e_line_mode
+{
+	LINE_COMMAND,
+	LINE_COLOR,
+}	t_line_mode;
+
+typedef struct s_input_line
+{
+	char		buffer[INPUT_MAX];
+	size_t		len;
+	size_t		start;
+	size_t		end;
+	t_line_mode	mode;
+}	t_input_line;
+
 typedef struct s_kb_state
 {
 	t_layout			layout;
@@ -66,9 +82,7 @@ typedef struct s_kb_state
 	bool				caps;
 	bool				ctrl;
 	bool				alt;
-	char				input_buffer[INPUT_MAX];
-	size_t				input_len;
-	size_t				input_end;
+	t_input_line		lines[NUM_SCREENS];
 	t_scancode_queue	queue;
 }	t_kb_state;
 
@@ -80,5 +94,6 @@ size_t		keyboard_get_input_end(void);
 void		keyboard_set_input_end(size_t val);
 void		keyboard_reset_input(void);
 const char	*keyboard_get_input_buffer(void);
+void		keyboard_set_mode(t_line_mode mode);
 
 #endif

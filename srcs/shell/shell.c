@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/20 12:13:07 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/02 11:26:53 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/03 19:25:47 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -80,12 +80,7 @@ void	execute_command(const char *cmd)
 	}
 
 	else if (len == 7 && ft_strncmp(cmd, "--color", len) == 0)
-	{
-		if (cmd[len] == ' ')
-			color_command(cmd + len + 1);
-		else
-			display_color_panel();
-	}
+		color_command();
 
 	else if (len == 5 && ft_strncmp(cmd, "--pmm", 5) == 0)
 		print_pmm(get_pmm());
@@ -194,18 +189,6 @@ void	execute_command(const char *cmd)
 		printk("PIC master mask: 0x%x (attendu 0xfd)\n", masks & 0xFF);
 		printk("PIC slave  mask: 0x%x (attendu 0xff)\n", masks >> 8);
 		printk("IRQ1 recues: %d\n", irq_get_count(IRQ_KEYBOARD));
-	}
-
-	else if (len == 7 && ft_strncmp(cmd, "--timer", 7) == 0)
-	{
-		u32	start;
-
-		start = irq_get_count(0);
-		pic_unmask(0);
-		while (irq_get_count(0) - start < 18)
-			asm volatile ("hlt");
-		pic_mask(0);
-		printk("18 ticks recus (environ 1 seconde)\n");
 	}
 
 	else

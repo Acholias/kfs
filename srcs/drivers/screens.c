@@ -6,10 +6,12 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/30 15:40:18 by lumugot           #+#    #+#             */
-/*   Updated: 2026/10/10 19:38:16 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/03 19:29:11 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
+#include "../../includes/screens.h"
+#include "../../includes/terminal.h"
 #include "../../includes/kernel.h"
 
 static t_screen	screens[NUM_SCREENS];
@@ -27,7 +29,6 @@ static void	save_screen(size_t screen_id)
 	screens[screen_id].save_row = state.row;
 	screens[screen_id].save_column = state.col;
 	screens[screen_id].save_color = state.color;
-	screens[screen_id].save_input_end = keyboard_get_input_end();
 }
 
 static void	load_screen(size_t screen_id)
@@ -44,24 +45,25 @@ static void	load_screen(size_t screen_id)
 	if (state.col == 0)
 		state.col = PROMPT_LENGTH;
 	terminal_set_state(state);
-	keyboard_set_input_end(screens[screen_id].save_input_end);
 	vga_set_cursor(state.row, state.col);
 }
 
 void	screens_init(void)
 {
 	t_term_state	state;
+	size_t			index;
 
 	state = terminal_get_state();
 	current_screen = 0;
-	for (size_t s = 0; s < NUM_SCREENS; ++s)
+	index = 0;
+	while (index < NUM_SCREENS)
 	{
-		screens[s].save_row = 0;
-		screens[s].save_column = 0;
-		screens[s].save_input_end = PROMPT_LENGTH;
-		screens[s].save_color = state.color;
-		ft_memcpy(screens[s].save_buffer, vga_buffer_ptr(),
+		screens[index].save_row = 0;
+		screens[index].save_column = 0;
+		screens[index].save_color = state.color;
+		ft_memcpy(screens[index].save_buffer, vga_buffer_ptr(),
 			VGA_WIDTH * VGA_HEIGHT * sizeof(u16));
+		index++;
 	}
 }
 
