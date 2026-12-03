@@ -19,9 +19,6 @@
             pkgs.wget
             pkgs.unzip
           ];
-          shellHook = ''
-            exec zsh
-          '';
         };
       });
 }
