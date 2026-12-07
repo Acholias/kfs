@@ -6,13 +6,14 @@
 ;    By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+         ;
 ;                                                 +#+#+#+#+#+   +#+            ;
 ;    Created: 2026/07/24 21:10:08 by lumugot           #+#    #+#              ;
-;    Updated: 2026/11/25 09:54:43 by lumugot          ###   ########.fr        ;
+;    Updated: 2026/12/07 20:59:26 by lumugot          ###   ########.fr        ;
 ;                                                                              ;
 ; **************************************************************************** ;
 
 BITS 32
 
 extern kernel_main
+extern stack_top
 
 %define ALIGN      (1 << 0)
 %define MEMINFO    (1 << 1)
@@ -26,21 +27,17 @@ align 4
     dd FLAGS
     dd CHECKSUM
 
-section .bss
-align 16
-stack_bottom:
-    resb 16384
-stack_top:
-
 section .text
 global _start
 _start:
-    mov		esp, stack_top
-	push	ebx
-	push	eax
-    call	kernel_main
-	cli
+    mov     esp, stack_top
+    push    ebx
+    push    eax
+    call    kernel_main
+    add     esp, 8
+
+    cli
 
 .hang:
     hlt
-	jmp .hang
+    jmp .hang
