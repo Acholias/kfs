@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/20 12:13:07 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/03 19:25:47 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/07 14:58:51 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,6 +18,7 @@
 #include "../../includes/memlayout.h"
 #include "../../includes/irq.h"
 #include "../../includes/pic.h"
+#include "../../includes/panic.h"
 
 static bool	awaiting_color = false;
 
@@ -57,13 +58,19 @@ void	execute_command(const char *cmd)
 		terminal_clear_screen();
 
 	else if (len == 6 && ft_strncmp(cmd, "reboot", 6) == 0)
+	{
+		registers_clear();
 		outb(0x64, 0xFE);
+	}
 
 	else if (len == 4 && ft_strncmp(cmd, "halt", 4) == 0)
-		asm volatile ("cli; hlt");
+		kernel_halt();
 	
 	else if (len == 4 && ft_strncmp(cmd, "exit", 4) == 0)
-	    outw(0x604, 0x2000);
+	{
+		registers_clear();
+		outw(0x604, 0x2000);
+	}
 
 	else if (len == 3 && ft_strncmp(cmd, "gdt", 3) == 0)
 	{

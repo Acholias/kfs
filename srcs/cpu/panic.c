@@ -6,31 +6,68 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 12:30:20 by lumugot           #+#    #+#             */
-/*   Updated: 2026/11/17 12:43:21 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/07 15:14:14 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../includes/panic.h"
 #include "../../includes/kernel.h"
 
+static void	panic_banner(const char *msg)
+{
+	asm volatile ("cli");
+	terminal_set_color(vga_entry_color(VGA_COLOR_WHITE, VGA_COLOR_RED));
+	printk("\n[KERNEL PANIC] %s\n", msg);
+	terminal_set_color(VGA_COLOR_WHITE);
+}
+
+void	kernel_halt(void)
+{
+	asm volatile (
+		"cli\n\t"
+		"xor %%eax, %%eax\n\t"
+		"xor %%ebx, %%ebx\n\t"
+		"xor %%ecx, %%ecx\n\t"
+		"xor %%edx, %%edx\n\t"
+		"xor %%esi, %%esi\n\t"
+		"xor %%edi, %%edi\n\t"
+		"xor %%ebp, %%ebp\n\t"
+		"1:\n\t"
+		"hlt\n\t"
+		"jmp 1b"
+		: : : "memory");
+	__builtin_unreachable();
+}
+
 void	kpanic(t_panic_level level, const char *msg)
 {
 	t_term_state	state;
 	u8				old_color;
+	u32				esp;
 
-	state = terminal_get_state();
-	old_color = state.color;
 	if (level == PANIC_WARNING)
 	{
+		state = terminal_get_state();
+		old_color = state.color;
 		terminal_set_color(VGA_COLOR_LIGHT_BROWN);
 		printk("[WARNING] %s\n", msg);
 		terminal_set_color(old_color);
 		return ;
 	}
-	terminal_set_color(vga_entry_color(VGA_COLOR_WHITE, VGA_COLOR_RED));
-	printk("\n[KERNEL PANIC] %s\n", msg);
-	printk("System halted.\n");
-	asm volatile ("cli");
-	while (1)
-		asm volatile ("hlt");
+	panic_banner(msg);
+	asm volatile ("mov %%esp, %0" : "=r"(esp));
+	printk("Caller EIP=0x%x EBP=0x%x ESP=0x%x\n", (u32)__builtin_return_address(0), (u32)__builtin_frame_address(0), esp);
+	stack_save(esp);
+	stack_print();
+	kernel_halt();
+}
+
+void	kpanic_exception(t_registers *regs, const char *msg)
+{
+	panic_banner(msg);
+	printk("Exception %d, err=0x%x\n", regs->int_no, regs->err_code);
+	registers_print(regs);
+	stack_save(registers_fault_esp(regs));
+	stack_print();
+	kernel_halt();
 }

@@ -6,7 +6,7 @@
 #    By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/12/02 10:35:12 by lumugot           #+#    #+#              #
-#    Updated: 2026/12/02 10:41:19 by lumugot          ###   ########.fr        #
+#    Updated: 2026/12/07 14:59:26 by lumugot          ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -36,7 +36,9 @@ CPU_C =		$(SRC_DIR)/cpu/gdt.c \
 			$(SRC_DIR)/cpu/irq.c \
 			$(SRC_DIR)/cpu/pic.c \
 			$(SRC_DIR)/cpu/exceptions.c \
-			$(SRC_DIR)/cpu/panic.c
+			$(SRC_DIR)/cpu/panic.c \
+			$(SRC_DIR)/cpu/registers.c \
+			$(SRC_DIR)/cpu/stack_save.c
 
 CPU_ASM =	$(SRC_DIR)/cpu/gdt_flush.s \
 			$(SRC_DIR)/cpu/idt_flush.s \
