@@ -6,18 +6,19 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/17 12:30:20 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/07 15:14:14 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/07 23:18:00 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../includes/panic.h"
 #include "../../includes/kernel.h"
+#include "../../includes/signal.h"
 
-static void	panic_banner(const char *msg)
+static void	panic_banner(const char *message)
 {
 	asm volatile ("cli");
 	terminal_set_color(vga_entry_color(VGA_COLOR_WHITE, VGA_COLOR_RED));
-	printk("\n[KERNEL PANIC] %s\n", msg);
+	printk("\n[KERNEL PANIC] %s\n", message);
 	terminal_set_color(VGA_COLOR_WHITE);
 }
 
@@ -39,7 +40,7 @@ void	kernel_halt(void)
 	__builtin_unreachable();
 }
 
-void	kpanic(t_panic_level level, const char *msg)
+void	kpanic(t_panic_level level, const char *message)
 {
 	t_term_state	state;
 	u8				old_color;
@@ -50,11 +51,11 @@ void	kpanic(t_panic_level level, const char *msg)
 		state = terminal_get_state();
 		old_color = state.color;
 		terminal_set_color(VGA_COLOR_LIGHT_BROWN);
-		printk("[WARNING] %s\n", msg);
+		printk("[WARNING] %s\n", message);
 		terminal_set_color(old_color);
 		return ;
 	}
-	panic_banner(msg);
+	panic_banner(message);
 	asm volatile ("mov %%esp, %0" : "=r"(esp));
 	printk("Caller EIP=0x%x EBP=0x%x ESP=0x%x\n", (u32)__builtin_return_address(0), (u32)__builtin_frame_address(0), esp);
 	stack_save(esp);
@@ -62,9 +63,10 @@ void	kpanic(t_panic_level level, const char *msg)
 	kernel_halt();
 }
 
-void	kpanic_exception(t_registers *regs, const char *msg)
+void	kpanic_exception(t_registers *regs, const char *message)
 {
-	panic_banner(msg);
+	signal_notify_exception(regs->int_no);
+	panic_banner(message);
 	printk("Exception %d, err=0x%x\n", regs->int_no, regs->err_code);
 	registers_print(regs);
 	stack_save(registers_fault_esp(regs));

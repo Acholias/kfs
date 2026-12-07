@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/30 15:38:23 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/04 19:56:29 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/07 22:47:11 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,7 @@
 #include "../../includes/io.h"
 #include "../../includes/pic.h"
 #include "../../includes/irq.h"
+#include "../../includes/signal.h"
 
 static const char	qwerty_normal[128] = {
 	0,27,'1','2','3','4','5','6','7','8',
@@ -132,6 +133,7 @@ void	keyboard_toggle_layout(void)
 void	keyboard_irq(void)
 {
 	scancode_push(&kb.queue, inb(0x60));
+	signal_tail(SIG_KEYBOARD);
 }
 
 static char	scancode_to_char(u8 scancode)
@@ -333,24 +335,24 @@ static void	handle_scancode(u8 scancode)
 		process_scancode(scancode);
 }
 
-static u8	wait_scancode(void)
+void	keyboard_handler_loop(void)
 {
 	u8	scancode;
 
 	while (1)
 	{
-		asm volatile ("cli");
-		if (scancode_pop(&kb.queue, &scancode))
+		asm volatile ("cli" : : : "memory");
+		if (signal_pending())
 		{
-			asm volatile ("sti");
-			return (scancode);
+			asm volatile ("sti" : : : "memory");
+			signal_dispatch();
 		}
-		asm volatile ("sti\n\thlt");
+		else if (scancode_pop(&kb.queue, &scancode))
+		{
+			asm volatile ("sti" : : : "memory");
+			handle_scancode(scancode);
+		}
+		else
+			asm volatile ("sti\n\thlt" : : : "memory");
 	}
-}
-
-void	keyboard_handler_loop(void)
-{
-	while (1)
-		handle_scancode(wait_scancode());
 }

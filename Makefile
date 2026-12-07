@@ -6,7 +6,7 @@
 #    By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/12/02 10:35:12 by lumugot           #+#    #+#              #
-#    Updated: 2026/12/07 14:59:26 by lumugot          ###   ########.fr        #
+#    Updated: 2026/12/07 22:43:31 by lumugot          ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -55,6 +55,8 @@ MEMORY_C =	$(SRC_DIR)/memory/pmm.c \
 			$(SRC_DIR)/memory/heap.c \
 			$(SRC_DIR)/memory/vmalloc.c
 
+SIGNALS_C =	$(SRC_DIR)/signals/signal.c
+
 SHELL_C =	$(SRC_DIR)/shell/shell.c \
 			$(SRC_DIR)/shell/shell_color.c \
 			$(SRC_DIR)/shell/utils.c
@@ -70,7 +72,7 @@ LIBK_C =	$(SRC_DIR)/libk/ft_list_add_back.c \
 			$(SRC_DIR)/libk/ft_strlen.c \
 			$(SRC_DIR)/libk/printk.c
 
-C_SOURCES = $(ROOT_C) $(CPU_C) $(DRIVERS_C) $(MEMORY_C) $(SHELL_C) $(LIBK_C)
+C_SOURCES = $(ROOT_C) $(CPU_C) $(DRIVERS_C) $(MEMORY_C) $(SHELL_C) $(LIBK_C) $(SIGNALS_C)
 ASM_SOURCES = $(BOOT_ASM) $(CPU_ASM)
 
 ASM_OBJECTS = $(patsubst $(SRC_DIR)/%.s,$(BUILD_DIR)/%.o,$(ASM_SOURCES))

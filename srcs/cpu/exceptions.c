@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/24 23:03:49 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/07 14:56:45 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/07 23:18:11 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,7 @@
 #include "../../includes/exceptions.h"
 #include "../../includes/panic.h"
 #include "../../includes/idt.h"
+#include "../../includes/signal.h"
 
 static const char	*exception_names[IDT_EXCEPTIONS] = {
 	"Division By Zero", "Debug", "Non Maskable Interrupt", "Breakpoint",
@@ -34,7 +35,8 @@ void	on_divide_error(t_registers *regs)
 
 void	on_breakpoint(t_registers *regs)
 {
-	printk("[INT 3] Breakpoint at EIP=0x%x\n", regs->eip);
+	if (!signal_send(SIG_BREAKPOINT))
+		printk("[INT 3] Breakpoint at EIP=0x%x\n", regs->eip);
 }
 
 void	on_invalid_opcode(t_registers *regs)

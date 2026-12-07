@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/20 12:13:07 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/07 14:58:51 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/07 22:42:54 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,6 +19,7 @@
 #include "../../includes/irq.h"
 #include "../../includes/pic.h"
 #include "../../includes/panic.h"
+#include "../../includes/signal.h"
 
 static bool	awaiting_color = false;
 
@@ -39,6 +40,27 @@ size_t	get_cmd(const char *cmd)
 	while (cmd[index] && cmd[index] != ' ')
 		index++;
 	return (index);
+}
+
+static void	signal_test_callback(t_signal sig)
+{
+	printk("[callback] %s received\n", signal_name(sig));
+}
+
+static void	cmd_signal(void)
+{
+	signal_register(SIG_USER1, signal_test_callback);
+	signal_register(SIG_USER2, signal_test_callback);
+	signal_register(SIG_BREAKPOINT, signal_test_callback);
+	signal_register(SIG_DIVIDE, signal_test_callback);
+	printk("send SIG_USER1 (immediate):\n");
+	signal_send(SIG_USER1);
+	printk("schedule SIG_USER2 twice, nothing delivered yet\n");
+	signal_tail(SIG_USER2);
+	signal_tail(SIG_USER2);
+	printk("dispatch:\n");
+	signal_dispatch();
+	printk("keyboard events so far: %d\n", signal_get_count(SIG_KEYBOARD));
 }
 
 void	execute_command(const char *cmd)
@@ -197,6 +219,9 @@ void	execute_command(const char *cmd)
 		printk("PIC slave  mask: 0x%x (attendu 0xff)\n", masks >> 8);
 		printk("IRQ1 recues: %d\n", irq_get_count(IRQ_KEYBOARD));
 	}
+
+	else if (len == 8 && ft_strncmp(cmd, "--signal", 8) == 0)
+		cmd_signal();
 
 	else
 		invalid_command(cmd);
