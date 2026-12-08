@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/07/24 20:11:04 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/02 11:17:29 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/08 19:25:00 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,11 +51,11 @@ static void	init_memory(t_multiboot_info *mbi)
 	pmm_init(pmm, mbi, (u32)&_kernel_end);
 	paging_init(get_paging(), pmm);
 	paging_enable(get_paging());
-	printk("[Paging] Activation OK, toujours en vie.\n");
+	printk("[Paging] Activate !\n");
 	heap_init(get_heap(), pmm, KHEAP_START);
-	printk("[Heap] Initialized at 0x%x\n", KHEAP_START);
+	printk("[Heap] Initialized at 0x%x !\n", KHEAP_START);
 	heap_init_virtual(get_vheap(), pmm, get_paging(), VMALLOC_START, VMALLOC_END);
-	printk("[VHeap] Initialized at 0x%x\n", VMALLOC_START);
+	printk("[VHeap] Initialized at 0x%x !\n", VMALLOC_START);
 }
 
 void	kernel_main(u32 magic, t_multiboot_info *mbi)
