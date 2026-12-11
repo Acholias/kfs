@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/20 12:13:07 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/08 19:25:01 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/11 20:14:03 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,6 +20,7 @@
 #include "../../includes/pic.h"
 #include "../../includes/panic.h"
 #include "../../includes/signal.h"
+#include "../../includes/syscall.h"
 
 static bool	awaiting_color = false;
 
@@ -61,6 +62,20 @@ static void	cmd_signal(void)
 	printk("dispatch:\n");
 	signal_dispatch();
 	printk("keyboard events so far: %d\n", signal_get_count(SIG_KEYBOARD));
+}
+
+static void	cmd_syscall(void)
+{
+	const char	*msg;
+	u32			ret;
+
+	msg = "hello from int 0x80\n";
+	ret = syscall3(SYS_WRITE, 1, (u32)msg, ft_strlen(msg));
+	printk("write returned %d\n", ret);
+	ret = syscall3(SYS_RAISE, SIG_USER1, 0, 0);
+	printk("raise returned %d\n", ret);
+	ret = syscall3(99, 0, 0, 0);
+	printk("syscall 99 returned %d\n", ret);
 }
 
 void	execute_command(const char *cmd)
@@ -222,6 +237,9 @@ void	execute_command(const char *cmd)
 
 	else if (len == 8 && ft_strncmp(cmd, "--signal", 8) == 0)
 		cmd_signal();
+
+	else if (len == 9 && ft_strncmp(cmd, "--syscall", 9) == 0)
+		cmd_syscall();
 
 	else
 		invalid_command(cmd);

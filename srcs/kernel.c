@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/07/24 20:11:04 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/08 19:25:00 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/11 18:14:52 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,6 +19,7 @@
 #include "../includes/paging.h"
 #include "../includes/heap.h"
 #include "../includes/memlayout.h"
+#include "../includes/syscall.h"
 
 extern u32	_kernel_end;
 
@@ -33,6 +34,7 @@ static void	init_cpu(void)
 {
 	gdt_init();
 	idt_init();
+	syscall_init();
 	pic_remap();
 }
 

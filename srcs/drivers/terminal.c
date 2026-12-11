@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/30 15:32:50 by lumugot           #+#    #+#             */
-/*   Updated: 2026/11/25 09:41:49 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/11 20:13:21 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -139,13 +139,13 @@ void	terminal_write(const char *data, size_t size)
 		terminal_putchar(data[i]);
 }
 
-void	terminal_write_string(const char *data)
+void	terminal_write_string(const char *str)
 {
 	size_t	i = 0;
 
-	while (data[i])
+	while (str[i])
 	{
-		terminal_putchar(data[i]);
+		terminal_putchar(str[i]);
 		i++;
 	}
 }

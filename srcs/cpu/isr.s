@@ -6,7 +6,7 @@
 ;    By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+         ;
 ;                                                 +#+#+#+#+#+   +#+            ;
 ;    Created: 2026/11/24 23:01:27 by lumugot           #+#    #+#              ;
-;    Updated: 2026/12/02 10:46:37 by lumugot          ###   ########.fr        ;
+;    Updated: 2026/12/11 19:34:44 by lumugot          ###   ########.fr        ;
 ;                                                                              ;
 ; **************************************************************************** ;
 
@@ -41,6 +41,10 @@ STUB isr12, 12, 1
 STUB isr13, 13, 1
 STUB isr14, 14, 1
 STUB isr15, 15, 0
+
+global	syscall_stub
+STUB	syscall_stub, 128, 0
+
 STUB isr16, 16, 0
 STUB isr17, 17, 1
 STUB isr18, 18, 0

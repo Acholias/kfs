@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 10:16:19 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/02 10:08:36 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/11 17:48:28 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,6 +22,7 @@
 # define IDT_STUBS			(IDT_EXCEPTIONS	+ IDT_IRQ_COUNT)
 # define IDT_KERNEL_CODE	0x08
 # define IDT_GATE_INT32		0x8E
+# define IDT_GATE_USER		0xEE
 
 typedef struct s_idt_entry
 {

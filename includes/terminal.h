@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/30 15:54:36 by lumugot           #+#    #+#             */
-/*   Updated: 2026/10/03 21:49:22 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/11 20:13:29 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,7 +32,7 @@ void			terminal_scroll(void);
 void			terminal_putentry(char c, u8 color, size_t x, size_t y);
 void			terminal_putchar(char c);
 void			terminal_write(const char *data, size_t size);
-void			terminal_write_string(const char *data);
+void			terminal_write_string(const char *str);
 void			clear_line(void);
 void			display_prompt(void);
 t_term_state	terminal_get_state(void);
