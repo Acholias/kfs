@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/30 15:38:23 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/11 20:13:40 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/11 20:36:57 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -202,7 +202,10 @@ static void	handle_enter(void)
 		color_apply(line->buffer);
 	}
 	else
+	{
 		execute_command(line->buffer);
+		signal_dispatch();
+	}
 	if (line->mode == LINE_COLOR)
 		line_reset_at(line, terminal_get_state().col);
 	else

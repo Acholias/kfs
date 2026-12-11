@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/30 15:32:50 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/11 20:13:21 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/11 20:28:01 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -181,6 +181,7 @@ void	display_prompt(void)
 		i++;
 	}
 	term.color = old_color;
+	term.col = PROMPT_LENGTH;
 	screens_draw_index();
-	vga_set_cursor(term.row, PROMPT_LENGTH);
+	vga_set_cursor(term.row, term.col);
 }
