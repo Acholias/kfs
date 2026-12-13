@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/20 12:13:07 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/11 20:36:58 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/13 19:02:46 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -76,6 +76,30 @@ static void	cmd_syscall(void)
 	printk("raise returned %d\n", ret);
 	ret = syscall3(99, 0, 0, 0);
 	printk("syscall 99 returned %d\n", ret);
+}
+
+static void	cmd_getline(void)
+{
+	char	input[64];
+	int		len;
+
+	printk("Type something: ");
+	len = get_line(input, sizeof(input));
+	if (len == GET_LINE_ERROR)
+		return ;
+	printk("get_line returned %d chars: \"%s\"\n", len, input);
+}
+
+void	shell_loop(void)
+{
+	char	line[INPUT_MAX];
+
+	while (1)
+	{
+		if (get_line(line, sizeof(line)) != GET_LINE_ERROR)
+			execute_command(line);
+		display_prompt();
+	}
 }
 
 void	execute_command(const char *cmd)
@@ -240,6 +264,9 @@ void	execute_command(const char *cmd)
 
 	else if (len == 9 && ft_strncmp(cmd, "--syscall", 9) == 0)
 		cmd_syscall();
+
+	else if (len == 9 && ft_strncmp(cmd, "--getline", 9) == 0)
+		cmd_getline();
 
 	else
 		invalid_command(cmd);

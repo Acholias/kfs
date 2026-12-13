@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/30 15:38:23 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/11 20:36:57 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/13 18:56:42 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -73,23 +73,12 @@ static t_input_line	*current_line(void)
 	return (&kb.lines[screens_current()]);
 }
 
-static void	line_reset_at(t_input_line *line, size_t start)
+static void	line_reset(t_input_line *line)
 {
 	ft_memset(line->buffer, 0, sizeof(line->buffer));
 	line->len = 0;
-	line->start = start;
-	line->end = start;
-}
-
-static void	line_reset(t_input_line *line)
-{
-	line->mode = LINE_COMMAND;
-	line_reset_at(line, PROMPT_LENGTH);
-}
-
-void	keyboard_set_mode(t_line_mode mode)
-{
-	current_line()->mode = mode;
+	line->start = PROMPT_LENGTH;
+	line->end = PROMPT_LENGTH;
 }
 
 void	keyboard_reset_input(void)
@@ -100,18 +89,6 @@ void	keyboard_reset_input(void)
 const char	*keyboard_get_input_buffer(void)
 {
 	return (current_line()->buffer);
-}
-
-void	keyboard_init(void)
-{
-	size_t	i;
-
-	i = 0;
-	while (i < NUM_SCREENS)
-		line_reset(&kb.lines[i++]);
-	while (inb(0x64) & 1)
-		inb(0x60);
-	pic_unmask(IRQ_KEYBOARD);
 }
 
 void	keyboard_toggle_layout(void)
@@ -134,6 +111,18 @@ void	keyboard_irq(void)
 {
 	scancode_push(&kb.queue, inb(0x60));
 	signal_tail(SIG_KEYBOARD);
+}
+
+void	keyboard_init(void)
+{
+	size_t	i;
+
+	i = 0;
+	while (i < NUM_SCREENS)
+		line_reset(&kb.lines[i++]);
+	while (inb(0x64) & 1)
+		inb(0x60);
+	pic_unmask(IRQ_KEYBOARD);
 }
 
 static char	scancode_to_char(u8 scancode)
@@ -168,6 +157,46 @@ static void	handle_backspace(void)
 	}
 }
 
+static void	handle_regular_char(char c)
+{
+	t_input_line	*line;
+	t_term_state	state;
+
+	line = current_line();
+	if (line->len >= INPUT_MAX - 1)
+		return ;
+	if (kb.caps && c >= 'a' && c <= 'z')
+		c -= 32;
+	line->buffer[line->len++] = c;
+	line->buffer[line->len] = 0;
+	terminal_putchar(c);
+	state = terminal_get_state();
+	if (state.col > line->end)
+		line->end = state.col;
+}
+
+static void	handle_enter(void)
+{
+	terminal_putchar('\n');
+	kb.status = LINE_DONE;
+}
+
+static void	process_scancode(u8 scancode)
+{
+	char	c;
+
+	if (scancode == ENTER)
+	{
+		handle_enter();
+		return ;
+	}
+	c = scancode_to_char(scancode);
+	if (c == BACKSPACE)
+		handle_backspace();
+	else if (c)
+		handle_regular_char(c);
+}
+
 static void	arrow_handler(u8 scancode)
 {
 	t_input_line	*line;
@@ -190,65 +219,6 @@ static void	arrow_handler(u8 scancode)
 	}
 }
 
-static void	handle_enter(void)
-{
-	t_input_line	*line;
-
-	line = current_line();
-	terminal_putchar('\n');
-	if (line->mode == LINE_COLOR)
-	{
-		line->mode = LINE_COMMAND;
-		color_apply(line->buffer);
-	}
-	else
-	{
-		execute_command(line->buffer);
-		signal_dispatch();
-	}
-	if (line->mode == LINE_COLOR)
-		line_reset_at(line, terminal_get_state().col);
-	else
-	{
-		line_reset(line);
-		display_prompt();
-	}
-}
-
-static void	handle_regular_char(char c)
-{
-	t_input_line	*line;
-	t_term_state	state;
-
-	line = current_line();
-	if (line->len >= INPUT_MAX - 1)
-		return ;
-	if (kb.caps && c >= 'a' && c <= 'z')
-		c -= 32;
-	line->buffer[line->len++] = c;
-	line->buffer[line->len] = 0;
-	terminal_putchar(c);
-	state = terminal_get_state();
-	if (state.col > line->end)
-		line->end = state.col;
-}
-
-static void	process_scancode(u8 scancode)
-{
-	char	c;
-
-	if (scancode == ENTER)
-	{
-		handle_enter();
-		return ;
-	}
-	c = scancode_to_char(scancode);
-	if (c == BACKSPACE)
-		handle_backspace();
-	else if (c)
-		handle_regular_char(c);
-}
-
 static void	handle_ctrl_c(void)
 {
 	t_term_state	state;
@@ -256,13 +226,8 @@ static void	handle_ctrl_c(void)
 	state = terminal_get_state();
 	terminal_putentry('^', state.color, state.col, state.row);
 	terminal_putentry('C', state.color, state.col + 1, state.row);
-	state.col = 0;
-	state.row++;
-	terminal_set_state(state);
-	if (state.row >= VGA_HEIGHT)
-		terminal_scroll();
-	keyboard_reset_input();
-	display_prompt();
+	terminal_putchar('\n');
+	kb.status = LINE_INTERRUPTED;
 }
 
 static void	handle_ctrl_l(void)
@@ -338,24 +303,50 @@ static void	handle_scancode(u8 scancode)
 		process_scancode(scancode);
 }
 
-void	keyboard_handler_loop(void)
+static void	keyboard_step(void)
 {
 	u8	scancode;
 
-	while (1)
+	asm volatile ("cli" : : : "memory");
+	if (signal_pending())
 	{
-		asm volatile ("cli" : : : "memory");
-		if (signal_pending())
-		{
-			asm volatile ("sti" : : : "memory");
-			signal_dispatch();
-		}
-		else if (scancode_pop(&kb.queue, &scancode))
-		{
-			asm volatile ("sti" : : : "memory");
-			handle_scancode(scancode);
-		}
-		else
-			asm volatile ("sti\n\thlt" : : : "memory");
+		asm volatile ("sti" : : : "memory");
+		signal_dispatch();
 	}
+	else if (scancode_pop(&kb.queue, &scancode))
+	{
+		asm volatile ("sti" : : : "memory");
+		handle_scancode(scancode);
+	}
+	else
+		asm volatile ("sti\n\thlt" : : : "memory");
+}
+
+int	get_line(char *buf, size_t size)
+{
+	t_input_line	*line;
+	size_t			len;
+	int				result;
+
+	if (!buf || size == 0)
+		return (GET_LINE_ERROR);
+	line = current_line();
+	line->start = terminal_get_state().col;
+	line->end = line->start;
+	kb.status = LINE_EDITING;
+	while (kb.status == LINE_EDITING)
+		keyboard_step();
+	result = GET_LINE_ERROR;
+	if (kb.status == LINE_DONE)
+	{
+		line = current_line();
+		len = line->len;
+		if (len > size - 1)
+			len = size - 1;
+		ft_memcpy(buf, line->buffer, len);
+		buf[len] = '\0';
+		result = (int)len;
+	}
+	keyboard_reset_input();
+	return (result);
 }

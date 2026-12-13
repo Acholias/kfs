@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/30 16:01:39 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/11 20:13:46 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/13 19:02:16 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,9 @@
 # include "bool.h"
 # include "scancode_queue.h"
 # include "screens.h"
+
+
+# define GET_LINE_ERROR	-1
 
 # define INPUT_MAX		256
 
@@ -60,40 +63,38 @@ typedef struct s_keymap
 	const char	*tables[KB_MOD_COUNT];
 }	t_keymap;
 
-typedef	enum e_line_mode
+typedef enum e_line_status
 {
-	LINE_COMMAND,
-	LINE_COLOR,
-}	t_line_mode;
+	LINE_EDITING,
+	LINE_DONE,
+	LINE_INTERRUPTED
+}	t_line_status;
 
 typedef struct s_input_line
 {
-	char		buffer[INPUT_MAX];
-	size_t		len;
-	size_t		start;
-	size_t		end;
-	t_line_mode	mode;
+	char	buffer[INPUT_MAX];
+	size_t	len;
+	size_t	start;
+	size_t	end;
 }	t_input_line;
 
 typedef struct s_kb_state
 {
-	t_layout			layout;
-	bool				shift;
-	bool				caps;
-	bool				ctrl;
-	bool				alt;
-	t_input_line		lines[NUM_SCREENS];
-	t_scancode_queue	queue;
+	t_layout				layout;
+	bool					shift;
+	bool					caps;
+	bool					ctrl;
+	bool					alt;
+	t_input_line			lines[NUM_SCREENS];
+	t_scancode_queue		queue;
+	volatile t_line_status	status;
 }	t_kb_state;
 
 void		keyboard_init(void);
 void		keyboard_irq(void);
-void		keyboard_handler_loop(void);
+int			get_line(char *buf, size_t size);
 void		keyboard_toggle_layout(void);
-size_t		keyboard_get_input_end(void);
-void		keyboard_set_input_end(size_t val);
 void		keyboard_reset_input(void);
 const char	*keyboard_get_input_buffer(void);
-void		keyboard_set_mode(t_line_mode mode);
 
 #endif
