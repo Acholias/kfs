@@ -6,7 +6,7 @@
 #    By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/12/02 10:35:12 by lumugot           #+#    #+#              #
-#    Updated: 2026/12/14 11:26:03 by lumugot          ###   ########.fr        #
+#    Updated: 2026/12/14 20:56:42 by lumugot          ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -71,6 +71,7 @@ LIBK_C =	$(SRC_DIR)/libk/list_add_back.c \
 			$(SRC_DIR)/libk/list_size.c \
 			$(SRC_DIR)/libk/memcpy.c \
 			$(SRC_DIR)/libk/memset.c \
+			$(SRC_DIR)/libk/memmove.c \
 			$(SRC_DIR)/libk/strlen.c \
 			$(SRC_DIR)/libk/atoi.c \
 			$(SRC_DIR)/libk/strncmp.c \

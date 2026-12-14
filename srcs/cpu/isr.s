@@ -6,7 +6,7 @@
 ;    By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+         ;
 ;                                                 +#+#+#+#+#+   +#+            ;
 ;    Created: 2026/11/24 23:01:27 by lumugot           #+#    #+#              ;
-;    Updated: 2026/12/11 19:34:44 by lumugot          ###   ########.fr        ;
+;    Updated: 2026/12/14 21:58:05 by lumugot          ###   ########.fr        ;
 ;                                                                              ;
 ; **************************************************************************** ;
 
@@ -81,8 +81,8 @@ STUB irq15, 47, 0
 
 isr_common_stub:
     pusha
-    xor eax, eax
-    mov ax, ds
+    xor	 eax, eax
+    mov	 ax, ds
     push eax
 
     mov ax, 0x10

@@ -6,12 +6,12 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/10 19:32:13 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/14 11:24:39 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/14 20:25:27 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#ifndef LIBCK_H
-# define LIBCK_H
+#ifndef LIBK_H
+# define LIBK_H
 
 # include "types.h"
 # include "heap.h"
@@ -36,6 +36,7 @@ void	*memset(void *s, int c, size_t);
 size_t	strlen(const char *str);
 int		atoi(const char *str);
 int		strncmp(const char *s1, const char *s2, size_t len);
+void	*memmove(void *dest, const void *src, size_t len);
 
 int		printk(const char *str, ...);
 

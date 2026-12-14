@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/30 15:32:50 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/14 11:03:13 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/14 21:21:16 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -81,10 +81,10 @@ void	terminal_scroll(void)
 	u16		*buffer;
 	size_t	bytes_copy;
 	size_t	x;
-	
+
 	buffer = vga_buffer_ptr();
 	bytes_copy = (VGA_HEIGHT - 1) * VGA_WIDTH * sizeof(u16);
-	memcpy((void *)buffer, (void *)(buffer + VGA_WIDTH), bytes_copy);
+	memmove((void *)buffer, (void *)(buffer + VGA_WIDTH), bytes_copy);
 	x = 0;
 	while (x < VGA_WIDTH)
 	{

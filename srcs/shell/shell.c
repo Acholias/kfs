@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/20 12:13:07 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/13 19:02:46 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/14 21:58:06 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -110,9 +110,9 @@ void	execute_command(const char *cmd)
 
 	if (!cmd || !*cmd)
 		return ;
-		
+
 	len = get_cmd(cmd);
-	if (len == 6 && strncmp(cmd,	"--help", 6) == 0)
+	if (len == 4 && strncmp(cmd,	"help", 4) == 0)
 		print_helper();
 
 	else if ((len == 5 && strncmp(cmd, "clear", 5) == 0) || (len == 1 && strncmp(cmd, "c", len) == 0))
