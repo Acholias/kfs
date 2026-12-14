@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/30 15:32:50 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/11 20:28:01 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/14 11:03:13 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -148,21 +148,6 @@ void	terminal_write_string(const char *str)
 		terminal_putchar(str[i]);
 		i++;
 	}
-}
-
-void	clear_line(void)
-{
-	size_t	x;
-
-	x = PROMPT_LENGTH;
-	while (x < VGA_WIDTH)
-	{
-		terminal_putentry(' ', term.color, x, term.row);
-		++x;
-	}
-	term.col = PROMPT_LENGTH;
-	vga_set_cursor(term.row, term.col);
-	display_prompt();
 }
 
 void	display_prompt(void)

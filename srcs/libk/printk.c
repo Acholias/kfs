@@ -6,14 +6,14 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/07/24 21:05:31 by lumugot           #+#    #+#             */
-/*   Updated: 2026/10/10 19:33:34 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/14 11:04:51 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../includes/kernel.h"
 #include "../../includes/vargs.h"
 
-int	putnbr_base(unsigned long num, int base, int uppercase)
+static int	putnbr_base(unsigned long num, int base, int uppercase)
 {
 	char	buffer[32];
 	int		value = 0;
@@ -35,7 +35,7 @@ int	putnbr_base(unsigned long num, int base, int uppercase)
 	return (value);
 }
 
-int	check_format(va_list *args, char c)
+static int	check_format(va_list *args, char c)
 {
 	char	*str;
 	int		value;

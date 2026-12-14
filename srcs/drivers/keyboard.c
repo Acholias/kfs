@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/30 15:38:23 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/13 18:56:42 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/14 11:03:44 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -84,11 +84,6 @@ static void	line_reset(t_input_line *line)
 void	keyboard_reset_input(void)
 {
 	line_reset(current_line());
-}
-
-const char	*keyboard_get_input_buffer(void)
-{
-	return (current_line()->buffer);
 }
 
 void	keyboard_toggle_layout(void)
