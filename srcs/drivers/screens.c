@@ -24,7 +24,7 @@ static void	save_screen(size_t screen_id)
 	if (screen_id >= NUM_SCREENS)
 		return ;
 	state = terminal_get_state();
-	ft_memcpy(screens[screen_id].save_buffer, vga_buffer_ptr(),
+	memcpy(screens[screen_id].save_buffer, vga_buffer_ptr(),
 		VGA_WIDTH * VGA_HEIGHT * sizeof(u16));
 	screens[screen_id].save_row = state.row;
 	screens[screen_id].save_column = state.col;
@@ -37,7 +37,7 @@ static void	load_screen(size_t screen_id)
 
 	if (screen_id >= NUM_SCREENS)
 		return ;
-	ft_memcpy(vga_buffer_ptr(), screens[screen_id].save_buffer,
+	memcpy(vga_buffer_ptr(), screens[screen_id].save_buffer,
 		VGA_WIDTH * VGA_HEIGHT * sizeof(u16));
 	state.row = screens[screen_id].save_row;
 	state.col = screens[screen_id].save_column;
@@ -61,7 +61,7 @@ void	screens_init(void)
 		screens[index].save_row = 0;
 		screens[index].save_column = 0;
 		screens[index].save_color = state.color;
-		ft_memcpy(screens[index].save_buffer, vga_buffer_ptr(),
+		memcpy(screens[index].save_buffer, vga_buffer_ptr(),
 			VGA_WIDTH * VGA_HEIGHT * sizeof(u16));
 		index++;
 	}

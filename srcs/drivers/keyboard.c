@@ -75,7 +75,7 @@ static t_input_line	*current_line(void)
 
 static void	line_reset(t_input_line *line)
 {
-	ft_memset(line->buffer, 0, sizeof(line->buffer));
+	memset(line->buffer, 0, sizeof(line->buffer));
 	line->len = 0;
 	line->start = PROMPT_LENGTH;
 	line->end = PROMPT_LENGTH;
@@ -338,7 +338,7 @@ int	get_line(char *buf, size_t size)
 		len = line->len;
 		if (len > size - 1)
 			len = size - 1;
-		ft_memcpy(buf, line->buffer, len);
+		memcpy(buf, line->buffer, len);
 		buf[len] = '\0';
 		result = (int)len;
 	}

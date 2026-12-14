@@ -6,37 +6,11 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/03 21:55:11 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/14 11:11:08 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/14 11:25:40 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../includes/kernel.h"
-
-int		ft_strncmp(const char *s1, const char *s2, size_t len)
-{
-	size_t	index = 0;
-	
-	while (index < len && s1[index] && s2[index] && s1[index] == s2[index])
-		index++;
-	if (index == len)
-		return (0);
-	return ((unsigned char)s1[index] - (unsigned char)s2[index]);
-}
-
-int	ft_atoi(const char *str)
-{
-	int	res;
-	int	index;
-
-	res = 0;
-	index = 0;
-	while (str[index] >= '0' && str[index] <= '9')
-	{
-		res = res * 10 + str[index] - '0';
-		index++;
-	}
-	return (res);
-}
 
 void	print_helper(void)
 {

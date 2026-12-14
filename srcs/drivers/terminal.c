@@ -84,7 +84,7 @@ void	terminal_scroll(void)
 	
 	buffer = vga_buffer_ptr();
 	bytes_copy = (VGA_HEIGHT - 1) * VGA_WIDTH * sizeof(u16);
-	ft_memcpy((void *)buffer, (void *)(buffer + VGA_WIDTH), bytes_copy);
+	memcpy((void *)buffer, (void *)(buffer + VGA_WIDTH), bytes_copy);
 	x = 0;
 	while (x < VGA_WIDTH)
 	{

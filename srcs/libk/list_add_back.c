@@ -1,23 +1,30 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   ft_strlen.c                                        :+:      :+:    :+:   */
+/*   list_add_back.c                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/10/10 19:27:42 by lumugot           #+#    #+#             */
-/*   Updated: 2026/10/10 19:28:10 by lumugot          ###   ########.fr       */
+/*   Created: 2026/10/10 20:15:31 by lumugot           #+#    #+#             */
+/*   Updated: 2026/11/19 09:22:36 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "../../includes/types.h"
+#include "../../includes/libk.h"
 
-size_t	ft_strlen(const char *str)
+void	list_add_back(t_list **list, t_list *node)
 {
-	size_t	index;
+	t_list	*temp;
 
-	index = 0;
-	while (str[index])
-		index++;
-	return (index);
+	if (!list)
+		return ;
+	if (!*list)
+	{
+		*list = node;
+		return ;
+	}
+	temp = *list;
+	while (temp->next)
+		temp = temp->next;
+	temp->next = node;
 }

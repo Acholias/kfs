@@ -1,30 +1,22 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   ft_list_add_back.c                                 :+:      :+:    :+:   */
+/*   list_delone.c                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/10/10 20:15:31 by lumugot           #+#    #+#             */
-/*   Updated: 2026/11/19 09:22:36 by lumugot          ###   ########.fr       */
+/*   Created: 2026/10/10 20:19:33 by lumugot           #+#    #+#             */
+/*   Updated: 2026/11/19 09:22:39 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../includes/libk.h"
 
-void	ft_list_add_back(t_list **list, t_list *node)
+void	list_delone(t_heap *heap, t_list *node, t_del_fn del)
 {
-	t_list	*temp;
-
-	if (!list)
+	if (!node)
 		return ;
-	if (!*list)
-	{
-		*list = node;
-		return ;
-	}
-	temp = *list;
-	while (temp->next)
-		temp = temp->next;
-	temp->next = node;
+	if (del)
+		del(heap, node->content);
+	kfree(heap, node);
 }

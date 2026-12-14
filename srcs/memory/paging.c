@@ -27,13 +27,13 @@ void	paging_init(t_paging *pg, t_pmm *pmm)
 
 	dir_phys = pmm_alloc_frame(pmm);
 	pg->directory = (u32 *)dir_phys;
-	ft_memset(pg->directory, 0, PD_ENTRIES * sizeof(u32));
+	memset(pg->directory, 0, PD_ENTRIES * sizeof(u32));
 
 	t = 0;
 	while (t < pg->n_tables)
 	{
 		table_phys = pmm_alloc_frame(pmm);
-		ft_memset((void *)table_phys, 0, PT_ENTRIES * sizeof(u32));
+		memset((void *)table_phys, 0, PT_ENTRIES * sizeof(u32));
 
 		i = 0;
 		while (i < PT_ENTRIES)
@@ -114,7 +114,7 @@ int	paging_map(t_paging *pg, t_pmm *pmm, u32 virt, u32 phys, u32 flags)
 		table_phys = pmm_alloc_frame(pmm);
 		if (table_phys == 0)
 			return (-2);
-		ft_memset((void *)table_phys, 0, FRAME_SIZE);
+		memset((void *)table_phys, 0, FRAME_SIZE);
 		pg->directory[pd_idx] = table_phys | PAGE_PRESENT | PAGE_RW
 			| (flags & PAGE_USER);
 	}

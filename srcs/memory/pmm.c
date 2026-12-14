@@ -76,7 +76,7 @@ void	pmm_init(t_pmm *pmm, t_multiboot_info *mbi, u32 kernel_end)
 	pmm->bitmap_size = (pmm->total_frames + 7) / 8;
 	pmm->bitmap = (u8 *)((kernel_end + FRAME_SIZE - 1) & ~(FRAME_SIZE - 1));
 
-	ft_memset(pmm->bitmap, 0xFF, pmm->bitmap_size);
+	memset(pmm->bitmap, 0xFF, pmm->bitmap_size);
 
 	if (mbi->flags & MULTIBOOT_MMAP_FLAG)
 		scan_mmap(pmm, mbi);

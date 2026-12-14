@@ -70,7 +70,7 @@ static void	cmd_syscall(void)
 	u32			ret;
 
 	msg = "hello from int 0x80\n";
-	ret = syscall3(SYS_WRITE, 1, (u32)msg, ft_strlen(msg));
+	ret = syscall3(SYS_WRITE, 1, (u32)msg, strlen(msg));
 	printk("write returned %d\n", ret);
 	ret = syscall3(SYS_RAISE, SIG_USER1, 0, 0);
 	printk("raise returned %d\n", ret);
@@ -112,54 +112,54 @@ void	execute_command(const char *cmd)
 		return ;
 		
 	len = get_cmd(cmd);
-	if (len == 6 && ft_strncmp(cmd,	"--help", 6) == 0)
+	if (len == 6 && strncmp(cmd,	"--help", 6) == 0)
 		print_helper();
 
-	else if ((len == 5 && ft_strncmp(cmd, "clear", 5) == 0) || (len == 1 && ft_strncmp(cmd, "c", len) == 0))
+	else if ((len == 5 && strncmp(cmd, "clear", 5) == 0) || (len == 1 && strncmp(cmd, "c", len) == 0))
 		terminal_clear_screen();
 
-	else if (len == 6 && ft_strncmp(cmd, "reboot", 6) == 0)
+	else if (len == 6 && strncmp(cmd, "reboot", 6) == 0)
 	{
 		registers_clear();
 		outb(0x64, 0xFE);
 	}
 
-	else if (len == 4 && ft_strncmp(cmd, "halt", 4) == 0)
+	else if (len == 4 && strncmp(cmd, "halt", 4) == 0)
 		kernel_halt();
 	
-	else if (len == 4 && ft_strncmp(cmd, "exit", 4) == 0)
+	else if (len == 4 && strncmp(cmd, "exit", 4) == 0)
 	{
 		registers_clear();
 		outw(0x604, 0x2000);
 	}
 
-	else if (len == 3 && ft_strncmp(cmd, "gdt", 3) == 0)
+	else if (len == 3 && strncmp(cmd, "gdt", 3) == 0)
 	{
 		terminal_set_color(VGA_COLOR_WHITE);
 		print_gdt();
 		terminal_set_color(old_color);
 	}
 
-	else if (len == 5 && ft_strncmp(cmd, "stack", 5) == 0)
+	else if (len == 5 && strncmp(cmd, "stack", 5) == 0)
 	{
 		terminal_set_color(VGA_COLOR_WHITE);
 		print_stack();
 		terminal_set_color(old_color);
 	}
 
-	else if (len == 7 && ft_strncmp(cmd, "--color", len) == 0)
+	else if (len == 7 && strncmp(cmd, "--color", len) == 0)
 		color_command();
 
-	else if (len == 5 && ft_strncmp(cmd, "--pmm", 5) == 0)
+	else if (len == 5 && strncmp(cmd, "--pmm", 5) == 0)
 		print_pmm(get_pmm());
 
-	else if (len == 8 && ft_strncmp(cmd, "--paging", 8) == 0)
+	else if (len == 8 && strncmp(cmd, "--paging", 8) == 0)
 		print_paging(get_paging());
 
-	else if (len == 6 && ft_strncmp(cmd, "--heap", 6) == 0)
+	else if (len == 6 && strncmp(cmd, "--heap", 6) == 0)
 		print_heap(get_heap());
 
-	else if (len == 7 && ft_strncmp(cmd, "--panic", 7) == 0)
+	else if (len == 7 && strncmp(cmd, "--panic", 7) == 0)
 	{
 		t_heap	*heap = get_heap();
 		char	*a = kmalloc(heap, 16);
@@ -168,7 +168,7 @@ void	execute_command(const char *cmd)
 		kmalloc(heap, 16);
 	}
 
-	else if (len == 9 && ft_strncmp(cmd, "--memtest", 9) == 0)
+	else if (len == 9 && strncmp(cmd, "--memtest", 9) == 0)
 	{
 		t_heap	*heap = get_heap();
 		char	*a = kmalloc(heap, 100);
@@ -187,7 +187,7 @@ void	execute_command(const char *cmd)
 		kfree(heap, NULL);
 	}
 
-	else if (len == 8 && ft_strncmp(cmd, "--vmtest", 8) == 0)
+	else if (len == 8 && strncmp(cmd, "--vmtest", 8) == 0)
 	{
 		t_heap		*vheap = get_vheap();
 		t_paging	*pg = get_paging();
@@ -213,7 +213,7 @@ void	execute_command(const char *cmd)
 		print_heap(vheap);
 	}
 
-	else if (len == 8 && ft_strncmp(cmd, "--spaces", 8) == 0)
+	else if (len == 8 && strncmp(cmd, "--spaces", 8) == 0)
 	{
 		t_paging	*pg = get_paging();
 		t_pmm		*pmm = get_pmm();
@@ -231,17 +231,17 @@ void	execute_command(const char *cmd)
 		print_page_info(pg, USER_SPACE_START);
 	}
 
-	else if (len == 6 && ft_strncmp(cmd, "--int3", 6) == 0)
+	else if (len == 6 && strncmp(cmd, "--int3", 6) == 0)
 		asm volatile ("int $3");
 
-	else if (len == 6 && ft_strncmp(cmd, "--div0", 6) == 0)
+	else if (len == 6 && strncmp(cmd, "--div0", 6) == 0)
 		asm volatile ("xor %%edx, %%edx\n\t"
 			"mov $1, %%eax\n\t"
 			"xor %%ecx, %%ecx\n\t"
 			"div %%ecx"
 			: : : "eax", "ecx", "edx");
 
-	else if (len == 4 && ft_strncmp(cmd, "--pf", 4) == 0)
+	else if (len == 4 && strncmp(cmd, "--pf", 4) == 0)
 	{
 		volatile u32	value;
 
@@ -249,7 +249,7 @@ void	execute_command(const char *cmd)
 		(void)value;
 	}
 
-	else if (len == 5 && ft_strncmp(cmd, "--pic", 5) == 0)
+	else if (len == 5 && strncmp(cmd, "--pic", 5) == 0)
 	{
 		u16	masks;
 
@@ -259,13 +259,13 @@ void	execute_command(const char *cmd)
 		printk("IRQ1 recues: %d\n", irq_get_count(IRQ_KEYBOARD));
 	}
 
-	else if (len == 8 && ft_strncmp(cmd, "--signal", 8) == 0)
+	else if (len == 8 && strncmp(cmd, "--signal", 8) == 0)
 		cmd_signal();
 
-	else if (len == 9 && ft_strncmp(cmd, "--syscall", 9) == 0)
+	else if (len == 9 && strncmp(cmd, "--syscall", 9) == 0)
 		cmd_syscall();
 
-	else if (len == 9 && ft_strncmp(cmd, "--getline", 9) == 0)
+	else if (len == 9 && strncmp(cmd, "--getline", 9) == 0)
 		cmd_getline();
 
 	else

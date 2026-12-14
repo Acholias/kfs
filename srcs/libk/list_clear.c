@@ -1,32 +1,27 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   ft_memcpy.c                                        :+:      :+:    :+:   */
+/*   list_clear.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/10/10 19:27:15 by lumugot           #+#    #+#             */
-/*   Updated: 2026/10/10 19:43:03 by lumugot          ###   ########.fr       */
+/*   Created: 2026/10/10 20:26:00 by lumugot           #+#    #+#             */
+/*   Updated: 2026/12/14 11:04:32 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "../../includes/types.h"
+#include "../../includes/libk.h"
 
-void	*ft_memcpy(void *dest, const void *src, size_t n)
+void	list_clear(t_heap *heap, t_list **list, t_del_fn del)
 {
-	size_t			index;
-	unsigned char	*s1;
-	unsigned char	*s2;
+	t_list	*next;
 
-	index = 0;
-	s1 = (unsigned char *)dest;
-	s2 = (unsigned char *)src;
-	if (s1 == NULL || s2 == NULL)
-		return (dest);
-	while (index < n)
+	if (!list)
+		return ;
+	while (*list)
 	{
-		s1[index] = s2[index];
-		index++;
+		next = (*list)->next;
+		list_delone(heap, *list, del);
+		*list = next;
 	}
-	return (dest);
 }

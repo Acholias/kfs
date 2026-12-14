@@ -16,8 +16,8 @@
 # define COLOR_COUNT	16
 
 // utils.c
-int		ft_strncmp(const char *s1, const char *s2, size_t len);
-int		ft_atoi(const char *str);
+int		strncmp(const char *s1, const char *s2, size_t len);
+int		atoi(const char *str);
 void	print_helper(void);
 void	invalid_command(const char *cmd);
 

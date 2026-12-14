@@ -83,7 +83,7 @@ static int	check_format(va_list *args, char c)
 			if (!str)
 				str = "(null)";
 			terminal_write_string(str);
-			value = ft_strlen(str);
+			value = strlen(str);
 			break ;
 		}
 

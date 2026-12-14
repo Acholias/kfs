@@ -1,22 +1,23 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   ft_list_delone.c                                   :+:      :+:    :+:   */
+/*   strlen.c                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/10/10 20:19:33 by lumugot           #+#    #+#             */
-/*   Updated: 2026/11/19 09:22:39 by lumugot          ###   ########.fr       */
+/*   Created: 2026/10/10 19:27:42 by lumugot           #+#    #+#             */
+/*   Updated: 2026/10/10 19:28:10 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "../../includes/libk.h"
+#include "../../includes/types.h"
 
-void	ft_list_delone(t_heap *heap, t_list *node, t_del_fn del)
+size_t	strlen(const char *str)
 {
-	if (!node)
-		return ;
-	if (del)
-		del(heap, node->content);
-	kfree(heap, node);
+	size_t	index;
+
+	index = 0;
+	while (str[index])
+		index++;
+	return (index);
 }

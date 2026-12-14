@@ -1,26 +1,32 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   ft_list_size.c                                     :+:      :+:    :+:   */
+/*   memcpy.c                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/10/10 20:09:05 by lumugot           #+#    #+#             */
-/*   Updated: 2026/11/19 09:22:41 by lumugot          ###   ########.fr       */
+/*   Created: 2026/10/10 19:27:15 by lumugot           #+#    #+#             */
+/*   Updated: 2026/10/10 19:43:03 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "../../includes/libk.h"
+#include "../../includes/types.h"
 
-int	ft_list_size(t_list *list)
+void	*memcpy(void *dest, const void *src, size_t n)
 {
-	int size;
+	size_t			index;
+	unsigned char	*s1;
+	unsigned char	*s2;
 
-	size = 0;
-	while (list)
+	index = 0;
+	s1 = (unsigned char *)dest;
+	s2 = (unsigned char *)src;
+	if (s1 == NULL || s2 == NULL)
+		return (dest);
+	while (index < n)
 	{
-		size++;
-		list = list->next;
+		s1[index] = s2[index];
+		index++;
 	}
-	return (size);
+	return (dest);
 }

@@ -31,7 +31,7 @@ void	idt_init(void)
 {
 	u32	index;
 
-	ft_memset(idt, 0, sizeof(idt));
+	memset(idt, 0, sizeof(idt));
 	idt_ptr.limit = sizeof(idt) - 1;
 	idt_ptr.base = (u32)idt;
 	index = 0;
