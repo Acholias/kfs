@@ -6,7 +6,7 @@
 #    By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/12/02 10:35:12 by lumugot           #+#    #+#              #
-#    Updated: 2026/12/14 20:56:42 by lumugot          ###   ########.fr        #
+#    Updated: 2026/12/15 10:51:26 by lumugot          ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -60,8 +60,15 @@ SIGNALS_C =	$(SRC_DIR)/signals/signal.c
 SYSCALL_C = $(SRC_DIR)/syscalls/syscall.c
 
 SHELL_C =	$(SRC_DIR)/shell/shell.c \
-			$(SRC_DIR)/shell/shell_color.c \
-			$(SRC_DIR)/shell/utils.c
+			$(SRC_DIR)/shell/commands.c \
+			$(SRC_DIR)/shell/cmd_system.c \
+			$(SRC_DIR)/shell/cmd_session.c \
+			$(SRC_DIR)/shell/cmd_memory.c \
+			$(SRC_DIR)/shell/cmd_debug.c \
+			$(SRC_DIR)/shell/cmd_test.c \
+			$(SRC_DIR)/shell/cmd_color.c
+
+SESSION_C =	$(SRC_DIR)/session/session.c
 
 LIBK_C =	$(SRC_DIR)/libk/list_add_back.c \
 			$(SRC_DIR)/libk/list_add_front.c \
@@ -74,10 +81,11 @@ LIBK_C =	$(SRC_DIR)/libk/list_add_back.c \
 			$(SRC_DIR)/libk/memmove.c \
 			$(SRC_DIR)/libk/strlen.c \
 			$(SRC_DIR)/libk/atoi.c \
+			$(SRC_DIR)/libk/strcmp.c \
 			$(SRC_DIR)/libk/strncmp.c \
 			$(SRC_DIR)/libk/printk.c
 
-C_SOURCES = $(ROOT_C) $(CPU_C) $(DRIVERS_C) $(MEMORY_C) $(SHELL_C) $(LIBK_C) $(SIGNALS_C) $(SYSCALL_C)
+C_SOURCES = $(ROOT_C) $(CPU_C) $(DRIVERS_C) $(MEMORY_C) $(SHELL_C) $(LIBK_C) $(SIGNALS_C) $(SYSCALL_C) $(SESSION_C)
 ASM_SOURCES = $(BOOT_ASM) $(CPU_ASM)
 
 ASM_OBJECTS = $(patsubst $(SRC_DIR)/%.s,$(BUILD_DIR)/%.o,$(ASM_SOURCES))

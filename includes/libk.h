@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/10 19:32:13 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/14 20:25:27 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/15 10:51:08 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,6 +35,7 @@ void	*memcpy(void *dest, const void *src, size_t n);
 void	*memset(void *s, int c, size_t);
 size_t	strlen(const char *str);
 int		atoi(const char *str);
+int		strcmp(const char *s1, const char *s2);
 int		strncmp(const char *s1, const char *s2, size_t len);
 void	*memmove(void *dest, const void *src, size_t len);
 

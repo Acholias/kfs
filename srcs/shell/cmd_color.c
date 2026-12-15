@@ -1,19 +1,17 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   shell_color.c                                      :+:      :+:    :+:   */
+/*   cmd_color.c                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/03 21:57:24 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/13 18:59:35 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/15 11:31:54 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../includes/kernel.h"
 #include "../../includes/keyboard.h"
-
-# define COLOR_COUNT	16
 
 static const char	*color_names[COLOR_COUNT] = {
 	"BLACK", "BLUE", "GREEN", "CYAN", "RED", "MAGENTA", "BROWN",
@@ -59,7 +57,7 @@ static void	color_apply(const char *input)
 	printk("Color set to: %s\n", color_names[choice - 1]);
 }
 
-void	color_command(void)
+void	cmd_color(void)
 {
 	t_term_state	state;
 	u8				old_color;
