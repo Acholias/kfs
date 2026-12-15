@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/30 15:38:23 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/14 11:03:44 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/15 09:55:01 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -77,8 +77,121 @@ static void	line_reset(t_input_line *line)
 {
 	memset(line->buffer, 0, sizeof(line->buffer));
 	line->len = 0;
-	line->start = PROMPT_LENGTH;
-	line->end = PROMPT_LENGTH;
+	line->cursor = 0;
+	line->row = 0;
+	line->start = 0;
+}
+
+static void	pos_step(size_t *row, size_t *col)
+{
+	(*col)++;
+	if (*col >= terminal_row_width(*row))
+	{
+		*col = 0;
+		(*row)++;
+	}
+}
+
+static void	line_pos(t_input_line *line, size_t index, size_t *row, size_t *col)
+{
+	size_t	i;
+
+	*row = line->row;
+	*col = line->start;
+	i = 0;
+	while (i < index)
+	{
+		pos_step(row, col);
+		i++;
+	}
+}
+
+static void	line_sync(t_input_line *line)
+{
+	t_term_state	state;
+
+	if (line->len > 0)
+		return ;
+	state = terminal_get_state();
+	line->row = state.row;
+	line->start = state.col;
+	line->cursor = 0;
+}
+
+static void	line_fit(t_input_line *line)
+{
+	size_t	row;
+	size_t	col;
+
+	line_pos(line, line->len, &row, &col);
+	while (row >= VGA_HEIGHT && line->row > 0)
+	{
+		terminal_scroll();
+		line->row--;
+		row--;
+	}
+}
+
+static void	cursor_move(t_input_line *line, size_t new_cursor)
+{
+	t_term_state	state;
+	size_t			row;
+	size_t			col;
+
+	line->cursor = new_cursor;
+	line_pos(line, new_cursor, &row, &col);
+	state = terminal_get_state();
+	state.row = row;
+	state.col = col;
+	terminal_set_state(state);
+	vga_set_cursor(row, col);
+}
+
+static void	line_redraw(t_input_line *line, size_t from)
+{
+	t_term_state	state;
+	size_t			row;
+	size_t			col;
+	size_t			i;
+
+	state = terminal_get_state();
+	line_pos(line, from, &row, &col);
+	i = from;
+	while (i <= line->len && row < VGA_HEIGHT)
+	{
+		if (i < line->len)
+			terminal_putentry(line->buffer[i], state.color, col, row);
+		else
+			terminal_putentry(' ', state.color, col, row);
+		pos_step(&row, &col);
+		i++;
+	}
+	cursor_move(line, line->cursor);
+}
+
+static void	line_insert(t_input_line *line, char c)
+{
+	if (line->len >= INPUT_MAX - 1)
+		return ;
+	line_sync(line);
+	memmove(line->buffer + line->cursor + 1, line->buffer + line->cursor,
+		line->len - line->cursor + 1);
+	line->buffer[line->cursor] = c;
+	line->len++;
+	line->cursor++;
+	line_fit(line);
+	line_redraw(line, line->cursor - 1);
+}
+
+static void	line_backspace(t_input_line *line)
+{
+	if (line->cursor == 0)
+		return ;
+	memmove(line->buffer + line->cursor - 1, line->buffer + line->cursor,
+		line->len - line->cursor + 1);
+	line->cursor--;
+	line->len--;
+	line_redraw(line, line->cursor);
 }
 
 void	keyboard_reset_input(void)
@@ -132,47 +245,26 @@ static char	scancode_to_char(u8 scancode)
 	return (table[scancode]);
 }
 
-static void	handle_backspace(void)
-{
-	t_input_line	*line;
-	t_term_state	state;
-
-	line = current_line();
-	state = terminal_get_state();
-	if (state.col > line->start && line->len > 0)
-	{
-		--line->len;
-		line->buffer[line->len] = 0;
-		--state.col;
-		terminal_putentry(' ', state.color, state.col, state.row);
-		terminal_set_state(state);
-		vga_set_cursor(state.row, state.col);
-		if (state.col < line->end)
-			line->end = state.col;
-	}
-}
-
 static void	handle_regular_char(char c)
 {
-	t_input_line	*line;
-	t_term_state	state;
-
-	line = current_line();
-	if (line->len >= INPUT_MAX - 1)
+	if ((unsigned char)c < ' ')
 		return ;
 	if (kb.caps && c >= 'a' && c <= 'z')
 		c -= 32;
-	line->buffer[line->len++] = c;
-	line->buffer[line->len] = 0;
-	terminal_putchar(c);
-	state = terminal_get_state();
-	if (state.col > line->end)
-		line->end = state.col;
+	line_insert(current_line(), c);
 }
 
 static void	handle_enter(void)
 {
-	terminal_putchar('\n');
+	t_input_line	*line;
+	t_term_state	state;
+
+	line = current_line();
+	line_sync(line);
+	cursor_move(line, line->len);
+	state = terminal_get_state();
+	if (state.col != 0 || state.row == line->row)
+		terminal_putchar('\n');
 	kb.status = LINE_DONE;
 }
 
@@ -187,7 +279,7 @@ static void	process_scancode(u8 scancode)
 	}
 	c = scancode_to_char(scancode);
 	if (c == BACKSPACE)
-		handle_backspace();
+		line_backspace(current_line());
 	else if (c)
 		handle_regular_char(c);
 }
@@ -195,32 +287,23 @@ static void	process_scancode(u8 scancode)
 static void	arrow_handler(u8 scancode)
 {
 	t_input_line	*line;
-	t_term_state	state;
 
 	line = current_line();
-	state = terminal_get_state();
-	if (scancode == LEFT_ARROW && state.col > line->start)
-	{
-		state.col--;
-		terminal_set_state(state);
-		vga_set_cursor(state.row, state.col);
-	}
-	else if (scancode == RIGHT_ARROW && state.col < line->end
-		&& state.col < VGA_WIDTH - 1)
-	{
-		state.col++;
-		terminal_set_state(state);
-		vga_set_cursor(state.row, state.col);
-	}
+	if (scancode == LEFT_ARROW && line->cursor > 0)
+		cursor_move(line, line->cursor - 1);
+	else if (scancode == RIGHT_ARROW && line->cursor < line->len)
+		cursor_move(line, line->cursor + 1);
 }
 
 static void	handle_ctrl_c(void)
 {
-	t_term_state	state;
+	t_input_line	*line;
 
-	state = terminal_get_state();
-	terminal_putentry('^', state.color, state.col, state.row);
-	terminal_putentry('C', state.color, state.col + 1, state.row);
+	line = current_line();
+	line_sync(line);
+	cursor_move(line, line->len);
+	terminal_putchar('^');
+	terminal_putchar('C');
 	terminal_putchar('\n');
 	kb.status = LINE_INTERRUPTED;
 }
@@ -325,9 +408,6 @@ int	get_line(char *buf, size_t size)
 
 	if (!buf || size == 0)
 		return (GET_LINE_ERROR);
-	line = current_line();
-	line->start = terminal_get_state().col;
-	line->end = line->start;
 	kb.status = LINE_EDITING;
 	while (kb.status == LINE_EDITING)
 		keyboard_step();

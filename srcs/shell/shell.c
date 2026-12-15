@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/20 12:13:07 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/14 21:58:06 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/15 10:05:04 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -80,7 +80,7 @@ static void	cmd_syscall(void)
 
 static void	cmd_getline(void)
 {
-	char	input[64];
+	char	input[INPUT_MAX];
 	int		len;
 
 	printk("Type something: ");

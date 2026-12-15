@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/30 15:32:50 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/14 21:21:16 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/15 09:54:41 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -169,4 +169,11 @@ void	display_prompt(void)
 	term.col = PROMPT_LENGTH;
 	screens_draw_index();
 	vga_set_cursor(term.row, term.col);
+}
+
+size_t	terminal_row_width(size_t row)
+{
+	if (row == 0)
+		return (VGA_WIDTH - 14);
+	return (VGA_WIDTH);
 }

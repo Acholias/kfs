@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/30 16:01:39 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/14 11:03:30 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/15 09:55:00 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -74,8 +74,9 @@ typedef struct s_input_line
 {
 	char	buffer[INPUT_MAX];
 	size_t	len;
+	size_t	cursor;
+	size_t	row;
 	size_t	start;
-	size_t	end;
 }	t_input_line;
 
 typedef struct s_kb_state

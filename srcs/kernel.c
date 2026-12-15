@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/07/24 20:11:04 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/14 19:46:23 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/15 09:56:44 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,7 +26,7 @@ extern u32	_kernel_end;
 void	need_help(void)
 {
 	terminal_set_color(VGA_COLOR_LIGHT_BROWN);
-	printk("If you don't know what to write, try '--help'\n");
+	printk("If you don't know what to write, try 'help'\n");
 	terminal_set_color(VGA_COLOR_LIGHT_RED2);
 }
 
