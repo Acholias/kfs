@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/30 15:38:23 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/15 09:55:01 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/17 11:46:46 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -65,7 +65,8 @@ static const t_keymap	keymaps[LAYOUT_COUNT] = {
 };
 
 static t_kb_state	kb = {
-	.layout = LAYOUT_AZERTY
+	.layout = LAYOUT_AZERTY,
+	.echo = true
 };
 
 static t_input_line	*current_line(void)
@@ -153,16 +154,17 @@ static void	line_redraw(t_input_line *line, size_t from)
 	size_t			row;
 	size_t			col;
 	size_t			i;
+	char			c;
 
 	state = terminal_get_state();
 	line_pos(line, from, &row, &col);
 	i = from;
 	while (i <= line->len && row < VGA_HEIGHT)
 	{
+		c = ' ';
 		if (i < line->len)
-			terminal_putentry(line->buffer[i], state.color, col, row);
-		else
-			terminal_putentry(' ', state.color, col, row);
+			c = kb.echo ? line->buffer[i] : '*';
+		terminal_putentry(c, state.color, col, row);
 		pos_step(&row, &col);
 		i++;
 	}
@@ -354,14 +356,16 @@ static bool	update_modifiers(u8 scancode)
 
 static bool	handle_shortcut(u8 scancode)
 {
-	if (kb.alt && scancode == LEFT_ARROW)
+	if (kb.ctrl && scancode == KEY_C)
+		handle_ctrl_c();
+	else if (!kb.echo)
+		return (false);
+	else if (kb.alt && scancode == LEFT_ARROW)
 		screen_previous();
 	else if (kb.alt && scancode == RIGHT_ARROW)
 		screen_next();
 	else if (kb.shift && scancode == KEY_TAB)
 		keyboard_toggle_layout();
-	else if (kb.ctrl && scancode == KEY_C)
-		handle_ctrl_c();
 	else if (kb.ctrl && scancode == KEY_L)
 		handle_ctrl_l();
 	else
@@ -400,7 +404,7 @@ static void	keyboard_step(void)
 		asm volatile ("sti\n\thlt" : : : "memory");
 }
 
-int	get_line(char *buf, size_t size)
+static int	read_line(char *buf, size_t size, bool echo)
 {
 	t_input_line	*line;
 	size_t			len;
@@ -408,9 +412,11 @@ int	get_line(char *buf, size_t size)
 
 	if (!buf || size == 0)
 		return (GET_LINE_ERROR);
+	kb.echo = echo;
 	kb.status = LINE_EDITING;
 	while (kb.status == LINE_EDITING)
 		keyboard_step();
+	kb.echo = true;
 	result = GET_LINE_ERROR;
 	if (kb.status == LINE_DONE)
 	{
@@ -424,4 +430,14 @@ int	get_line(char *buf, size_t size)
 	}
 	keyboard_reset_input();
 	return (result);
+}
+
+int	get_line(char *buf, size_t size)
+{
+	return (read_line(buf, size, true));
+}
+
+int	get_password(char *buf, size_t size)
+{
+	return (read_line(buf, size, false));
 }

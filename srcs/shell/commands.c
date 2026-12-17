@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/15 10:24:10 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/15 10:44:10 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/17 11:54:19 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,6 +19,8 @@ static const t_command	commands[] = {
 	{"color",		"change the terminal color",		LEVEL_USER, cmd_color},
 	{"root",		"switch to root",					LEVEL_USER, cmd_root},
 	{"user",		"leave root",						LEVEL_USER, cmd_user},
+	{"name",		"change your name",					LEVEL_USER, cmd_name},
+	{"whoami",		"print the current user",			LEVEL_USER, cmd_whoami},
 	{"--halt",		"stop the cpu",						LEVEL_ROOT, cmd_halt},
 	{"--reboot",	"reboot the machine",				LEVEL_ROOT, cmd_reboot},
 	{"--exit",		"exit the kernel",					LEVEL_ROOT, cmd_exit},

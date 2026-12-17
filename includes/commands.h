@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/15 10:25:12 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/15 10:30:02 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/17 11:49:01 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,7 @@
 # define COMMANDS_H
 
 # define UNUSED_ARGS	(void)argc; (void)argv
+# define ROOT_MAX_TRIES	3
 
 void	cmd_help(int argc, char **argv);
 void	cmd_clear(int argc, char **argv);
@@ -25,6 +26,8 @@ void	cmd_color(int argc, char **argv);
 
 void	cmd_root(int argc, char **argv);
 void	cmd_user(int argc, char **argv);
+void	cmd_name(int argc, char **argv);
+void	cmd_whoami(int argc, char **argv);
 
 void	cmd_pmm(int argc, char **argv);
 void	cmd_paging(int argc, char **argv);

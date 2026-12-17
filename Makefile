@@ -6,7 +6,7 @@
 #    By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/12/02 10:35:12 by lumugot           #+#    #+#              #
-#    Updated: 2026/12/15 10:51:26 by lumugot          ###   ########.fr        #
+#    Updated: 2026/12/17 11:41:13 by lumugot          ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -66,7 +66,9 @@ SHELL_C =	$(SRC_DIR)/shell/shell.c \
 			$(SRC_DIR)/shell/cmd_memory.c \
 			$(SRC_DIR)/shell/cmd_debug.c \
 			$(SRC_DIR)/shell/cmd_test.c \
-			$(SRC_DIR)/shell/cmd_color.c
+			$(SRC_DIR)/shell/cmd_color.c \
+			$(SRC_DIR)/shell/login.c \
+			$(SRC_DIR)/shell/prompt.c 
 
 SESSION_C =	$(SRC_DIR)/session/session.c
 

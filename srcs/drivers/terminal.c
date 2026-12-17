@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/30 15:32:50 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/15 09:54:41 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/17 11:33:52 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -48,7 +48,6 @@ void	terminal_initialize(void)
 		}
 		y++;
 	}
-	display_prompt();
 }
 
 void	terminal_clear_screen(void)
@@ -148,27 +147,6 @@ void	terminal_write_string(const char *str)
 		terminal_putchar(str[i]);
 		i++;
 	}
-}
-
-void	display_prompt(void)
-{
-	u8			old_color;
-	size_t		i;
-	const char	*prompt;
-
-	old_color = term.color;
-	i = 0;
-	prompt = "Soliacha -> ";
-	term.color = vga_entry_color(VGA_COLOR_LIGHT_GREY, VGA_COLOR_BLACK);
-	while (prompt[i])
-	{
-		terminal_putchar(prompt[i]);
-		i++;
-	}
-	term.color = old_color;
-	term.col = PROMPT_LENGTH;
-	screens_draw_index();
-	vga_set_cursor(term.row, term.col);
 }
 
 size_t	terminal_row_width(size_t row)

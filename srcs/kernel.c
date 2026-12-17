@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/07/24 20:11:04 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/15 09:56:44 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/17 11:37:24 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -68,6 +68,7 @@ void	kernel_main(u32 magic, t_multiboot_info *mbi)
 	init_display();
 	init_memory(mbi);
 	keyboard_init();
+	login();
 	display_prompt();
 	shell_loop();
 }

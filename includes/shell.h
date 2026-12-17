@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/29 21:53:17 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/15 10:54:26 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/17 11:53:51 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,5 +46,12 @@ void			color_command(void);
 void			shell_loop(void);
 void			execute_command(char *line);
 const t_command	*shell_commands(size_t *count);
+
+//login.c
+bool	ask_username(const char *question);
+void	login(void);
+
+//prompt.c
+void	display_prompt(void);
 
 #endif

@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/15 10:42:29 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/15 10:44:07 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/17 11:40:31 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,8 +15,9 @@
 #include "../../includes/kernel.h"
 #include "../../includes/panic.h"
 #include "../../includes/io.h"
+#include "../../includes/session.h"
 
-static void	print_command(const t_command *cmd)
+static void	print_command(const t_command *cmd, bool all)
 {
 	size_t	len;
 
@@ -25,8 +26,39 @@ static void	print_command(const t_command *cmd)
 	while (len++ < HELP_COLUMN)
 		terminal_putchar(' ');
 	printk("- %s", cmd->help);
-	if (cmd->level == LEVEL_ROOT)
+	if (all && cmd->level == LEVEL_ROOT)
 		printk(" [root]");
+	printk("\n");
+}
+
+static bool	is_listed(const t_command *cmd, bool all)
+{
+	if (all)
+		return (true);
+	if (session_is_root())
+		return (cmd->level == LEVEL_ROOT);
+	return (cmd->level == LEVEL_USER);
+}
+
+static void	print_footer(const t_command *cmds, size_t count, bool all)
+{
+	size_t	i;
+
+	if (all)
+		return ;
+	if (!session_is_root())
+	{
+		printk("Privileged commands need root. Try 'root', or 'help all'.\n");
+		return ;
+	}
+	printk("User commands:");
+	i = 0;
+	while (i < count)
+	{
+		if (cmds[i].level == LEVEL_USER)
+			printk(" %s", cmds[i].name);
+		i++;
+	}
 	printk("\n");
 }
 
@@ -36,18 +68,23 @@ void	cmd_help(int argc, char **argv)
 	const t_command	*cmds;
 	size_t			count;
 	size_t			i;
+	bool			all;
 
-	UNUSED_ARGS;
+	all = (argc > 1 && strcmp(argv[1], "all") == 0);
 	state = terminal_get_state();
 	cmds = shell_commands(&count);
 	terminal_set_color(VGA_COLOR_LIGHT_BROWN);
-	printk("Commands:\n");
+	printk("%s commands:\n", all ? "All" : (session_is_root() ? "Root" : "User"));
 	i = 0;
 	while (i < count)
-		print_command(&cmds[i++]);
+	{
+		if (is_listed(&cmds[i], all))
+			print_command(&cmds[i], all);
+		i++;
+	}
+	print_footer(cmds, count, all);
 	terminal_set_color(state.color);
 }
-
 void	cmd_clear(int argc, char **argv)
 {
 	UNUSED_ARGS;

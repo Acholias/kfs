@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/30 15:40:18 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/03 19:29:11 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/17 11:35:56 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,16 +42,20 @@ static void	load_screen(size_t screen_id)
 	state.row = screens[screen_id].save_row;
 	state.col = screens[screen_id].save_column;
 	state.color = screens[screen_id].save_color;
-	if (state.col == 0)
-		state.col = PROMPT_LENGTH;
 	terminal_set_state(state);
 	vga_set_cursor(state.row, state.col);
+	if (screens[screen_id].fresh)
+	{
+		screens[screen_id].fresh = false;
+		display_prompt();
+	}
 }
 
 void	screens_init(void)
 {
 	t_term_state	state;
 	size_t			index;
+	size_t			cell;
 
 	state = terminal_get_state();
 	current_screen = 0;
@@ -61,8 +65,10 @@ void	screens_init(void)
 		screens[index].save_row = 0;
 		screens[index].save_column = 0;
 		screens[index].save_color = state.color;
-		memcpy(screens[index].save_buffer, vga_buffer_ptr(),
-			VGA_WIDTH * VGA_HEIGHT * sizeof(u16));
+		screens[index].fresh = (index != 0);
+		cell = 0;
+		while (cell < VGA_WIDTH * VGA_HEIGHT)
+			screens[index].save_buffer[cell++] = vga_entry(' ', state.color);
 		index++;
 	}
 }
