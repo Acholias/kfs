@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/15 10:42:45 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/17 11:53:30 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/18 22:27:02 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -60,10 +60,4 @@ void	cmd_name(int argc, char **argv)
 	printk("current name: %s\n", session_name());
 	if (ask_username("replace old name by: "))
 		printk("name changed to %s\n", session_name());
-}
-
-void	cmd_whoami(int argc, char **argv)
-{
-	UNUSED_ARGS;
-	printk("%s (%s)\n", session_name(), session_is_root() ? "root" : "user");
 }

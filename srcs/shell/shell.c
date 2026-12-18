@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/20 12:13:07 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/15 10:41:44 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/18 22:33:03 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,7 @@
 #include "../../includes/kernel.h"
 #include "../../includes/keyboard.h"
 #include "../../includes/session.h"
+#include "../../includes/signal.h"
 
 static void	shell_error(const char *name, const char *reason)
 {
@@ -86,6 +87,7 @@ void	shell_loop(void)
 	{
 		if (get_line(line, sizeof(line)) != GET_LINE_ERROR)
 			execute_command(line);
+		signal_dispatch();
 		display_prompt();
 	}
 }
