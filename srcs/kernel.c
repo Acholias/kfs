@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/07/24 20:11:04 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/17 19:24:53 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/18 23:10:31 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,6 +20,7 @@
 #include "../includes/heap.h"
 #include "../includes/memlayout.h"
 #include "../includes/syscall.h"
+#include "../includes/scrollback.h"
 
 extern u32	_kernel_end;
 
@@ -67,6 +68,7 @@ void	kernel_main(u32 magic, t_multiboot_info *mbi)
 	init_cpu();
 	init_display();
 	init_memory(mbi);
+	scrollback_init();
 	keyboard_init();
 	login();
 	display_prompt();

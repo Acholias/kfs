@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/30 15:38:23 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/17 11:46:46 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/18 23:09:55 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,6 +18,7 @@
 #include "../../includes/pic.h"
 #include "../../includes/irq.h"
 #include "../../includes/signal.h"
+#include "../../includes/scrollback.h"
 
 static const char	qwerty_normal[128] = {
 	0,27,'1','2','3','4','5','6','7','8',
@@ -333,6 +334,20 @@ static void	screen_next(void)
 	screens_switch((screens_current() + 1) % NUM_SCREENS);
 }
 
+static bool	handle_scroll_key(u8 scancode)
+{
+	size_t	rows;
+
+	if (!kb.ctrl || (scancode != KEY_T && scancode != KEY_B))
+		return (false);
+	rows = kb.shift ? SCROLLBACK_ROWS : SCROLL_STEP;
+	if (scancode == KEY_T)
+		scrollback_up(rows);
+	else
+		scrollback_down(rows);
+	return (true);
+}
+
 static bool	update_modifiers(u8 scancode)
 {
 	if (scancode == ALT_PRESS)
@@ -377,6 +392,11 @@ static void	handle_scancode(u8 scancode)
 {
 	if (update_modifiers(scancode))
 		return ;
+	if (scancode & 0x80)
+		return ;
+	if (handle_scroll_key(scancode))
+		return ;
+	scrollback_exit();
 	if (handle_shortcut(scancode))
 		return ;
 	if (scancode == LEFT_ARROW || scancode == RIGHT_ARROW)

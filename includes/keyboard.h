@@ -6,7 +6,7 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/30 16:01:39 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/17 11:34:13 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/18 23:05:01 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,10 +23,14 @@
 
 # define INPUT_MAX		256
 
+# define SCROLL_STEP	1
+
 # define CTRL_PRESS		0x1D
 # define CTRL_RELEASE	0x9D
 # define KEY_C			0x2E
 # define KEY_L			0x26
+# define KEY_T			0x14
+# define KEY_B			0x30
 # define KEY_TAB		0x0F
 # define SHIFT_LEFT		0x2A
 # define SHIFT_RIGHT	0x36

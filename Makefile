@@ -6,7 +6,7 @@
 #    By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/12/02 10:35:12 by lumugot           #+#    #+#              #
-#    Updated: 2026/12/17 11:41:13 by lumugot          ###   ########.fr        #
+#    Updated: 2026/12/18 22:48:44 by lumugot          ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -48,7 +48,8 @@ DRIVERS_C =	$(SRC_DIR)/drivers/vga.c \
 			$(SRC_DIR)/drivers/terminal.c \
 			$(SRC_DIR)/drivers/screens.c \
 			$(SRC_DIR)/drivers/keyboard.c \
-			$(SRC_DIR)/drivers/scancode_queue.c
+			$(SRC_DIR)/drivers/scancode_queue.c \
+			$(SRC_DIR)/drivers/scrollback.c \
 
 MEMORY_C =	$(SRC_DIR)/memory/pmm.c \
 			$(SRC_DIR)/memory/paging.c \

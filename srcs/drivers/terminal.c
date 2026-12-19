@@ -6,13 +6,14 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/30 15:32:50 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/17 11:33:52 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/18 23:06:47 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../includes/terminal.h"
 #include "../../includes/screens.h"
 #include "../../includes/kernel.h"
+#include "../../includes/scrollback.h"
 
 static t_term_state	term = {0, 0, 0};
 
@@ -72,6 +73,7 @@ void	terminal_set_color(u8 color)
 
 void	terminal_putentry(char c, u8 color, size_t x, size_t y)
 {
+	scrollback_exit();
 	vga_buffer_ptr()[y * VGA_WIDTH + x] = vga_entry(c, color);
 }
 
@@ -81,7 +83,9 @@ void	terminal_scroll(void)
 	size_t	bytes_copy;
 	size_t	x;
 
+	scrollback_exit();
 	buffer = vga_buffer_ptr();
+	scrollback_push(buffer);
 	bytes_copy = (VGA_HEIGHT - 1) * VGA_WIDTH * sizeof(u16);
 	memmove((void *)buffer, (void *)(buffer + VGA_WIDTH), bytes_copy);
 	x = 0;

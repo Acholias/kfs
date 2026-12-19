@@ -6,13 +6,14 @@
 /*   By: lumugot <lumugot@42angouleme.fr>           +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/30 15:40:18 by lumugot           #+#    #+#             */
-/*   Updated: 2026/12/17 11:35:56 by lumugot          ###   ########.fr       */
+/*   Updated: 2026/12/18 23:07:31 by lumugot          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../includes/screens.h"
 #include "../../includes/terminal.h"
 #include "../../includes/kernel.h"
+#include "../../includes/scrollback.h"
 
 static t_screen	screens[NUM_SCREENS];
 static size_t	current_screen = 0;
@@ -77,6 +78,7 @@ void	screens_switch(size_t new_screen_id)
 {
 	if (new_screen_id >= NUM_SCREENS || new_screen_id == current_screen)
 		return ;
+	scrollback_exit();
 	save_screen(current_screen);
 	current_screen = new_screen_id;
 	load_screen(new_screen_id);
